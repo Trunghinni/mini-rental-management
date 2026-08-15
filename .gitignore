@@ -54,3 +54,5 @@ temp/
 # =========================
 *.db
 *.db-journal
+# Prisma generated client
+server/src/generated/

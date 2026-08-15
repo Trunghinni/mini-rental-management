@@ -1,0 +1,14 @@
+name: CI
+on:
+  pull_request:
+    branches: [develop, main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: cd client && npm install && npm run build
+      - run: cd server && npm install && npx tsc --noEmit
