@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client"
   output   = "../server/src/generated/prisma"
@@ -12,4 +6,171 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  STAFF
+  TENANT
+}
+
+enum RoomStatus {
+  VACANT
+  OCCUPIED
+  REPAIR
+}
+
+enum ContractStatus {
+  ACTIVE
+  EXPIRING
+  EXPIRED
+  TERMINATED
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PAID
+  OVERDUE
+}
+
+enum RepairStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  phone        String?  @unique
+  passwordHash String
+  fullName     String
+  role         UserRole
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant       Tenant?
+}
+
+model Room {
+  id          String     @id @default(cuid())
+  roomNumber  String     @unique
+  floor       Int
+  area        Decimal    @db.Decimal(6, 2)
+  price       Decimal    @db.Decimal(12, 0)
+  status      RoomStatus @default(VACANT)
+  amenities   String[]
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  contracts      Contract[]
+  meterReadings  MeterReading[]
+  repairRequests RepairRequest[]
+}
+
+model Tenant {
+  id                       String    @id @default(cuid())
+  userId                   String?   @unique
+  user                     User?     @relation(fields: [userId], references: [id])
+  fullName                 String
+  phone                    String    @unique
+  email                    String?
+  idCardNumber             String?   @unique
+  dateOfBirth              DateTime?
+  permanentAddress         String?
+  emergencyContactName     String?
+  emergencyContactPhone    String?
+  emergencyContactRelation String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  contracts      Contract[]
+  repairRequests RepairRequest[]
+}
+
+model Contract {
+  id           String         @id @default(cuid())
+  roomId       String
+  room         Room           @relation(fields: [roomId], references: [id])
+  tenantId     String
+  tenant       Tenant         @relation(fields: [tenantId], references: [id])
+  startDate    DateTime
+  endDate      DateTime
+  monthlyRent  Decimal        @db.Decimal(12, 0)
+  deposit      Decimal        @db.Decimal(12, 0)
+  paymentCycle String         @default("monthly")
+  status       ContractStatus @default(ACTIVE)
+  documentUrl  String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  invoices Invoice[]
+}
+
+model MeterReading {
+  id             String   @id @default(cuid())
+  roomId         String
+  room           Room     @relation(fields: [roomId], references: [id])
+  month          Int
+  year           Int
+  electricityOld Decimal  @db.Decimal(10, 2)
+  electricityNew Decimal  @db.Decimal(10, 2)
+  waterOld       Decimal  @db.Decimal(10, 2)
+  waterNew       Decimal  @db.Decimal(10, 2)
+  createdAt      DateTime @default(now())
+
+  invoice Invoice?
+
+  @@unique([roomId, month, year])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  contractId     String
+  contract       Contract      @relation(fields: [contractId], references: [id])
+  meterReadingId String?       @unique
+  meterReading   MeterReading? @relation(fields: [meterReadingId], references: [id])
+  month          Int
+  year           Int
+  roomFee        Decimal       @db.Decimal(12, 0)
+  electricityFee Decimal       @db.Decimal(12, 0)
+  waterFee       Decimal       @db.Decimal(12, 0)
+  otherFee       Decimal       @default(0) @db.Decimal(12, 0)
+  totalAmount    Decimal       @db.Decimal(12, 0)
+  dueDate        DateTime
+  status         InvoiceStatus @default(UNPAID)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  payments Payment[]
+
+  @@unique([contractId, month, year])
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  invoiceId       String
+  invoice         Invoice  @relation(fields: [invoiceId], references: [id])
+  amount          Decimal  @db.Decimal(12, 0)
+  method          String
+  status          String   @default("SUCCESS")
+  transactionCode String?
+  paidAt          DateTime @default(now())
+}
+
+model RepairRequest {
+  id          String       @id @default(cuid())
+  roomId      String
+  room        Room         @relation(fields: [roomId], references: [id])
+  tenantId    String
+  tenant      Tenant       @relation(fields: [tenantId], references: [id])
+  title       String
+  category    String
+  description String?
+  imageUrl    String?
+  priority    String       @default("normal")
+  status      RepairStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
