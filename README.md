@@ -53,8 +53,7 @@ Người thuê có thể:
 
 ## Git Branch
 
-- main
-- develop
-- tv1
-- tv2
-- tv3
+- `main` — bảo vệ, chỉ merge qua Pull Request đã được duyệt.
+- `develop` — nhánh tích hợp hàng ngày, cả nhóm merge feature vào đây trước.
+- `feature/tv<số>-<module>` — 1 nhánh / 1 nhiệm vụ, ví dụ `feature/tv2-rooms`, `feature/tv3-tenants`.
+  Tạo từ `develop`, code xong mở PR về `develop`, gắn TV1 review, merge xong thì xoá nhánh.
