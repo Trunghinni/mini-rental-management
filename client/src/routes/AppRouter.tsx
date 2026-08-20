@@ -4,6 +4,16 @@ import RegisterPage from "../features/auth/RegisterPage";
 import OwnerLayout from "../components/layout/OwnerLayout";
 import RoomsListPage from "../features/rooms/RoomsListPage";
 import RoomFormPage from "../features/rooms/RoomFormPage";
+import TenantsListPage from "../features/tenants/TenantsListPage";
+import TenantFormPage from "../features/tenants/TenantFormPage";
+import ContractsListPage from "../features/contracts/ContractsListPage";
+import ContractFormPage from "../features/contracts/ContractFormPage";
+import ContractDetailPage from "../features/contracts/ContractDetailPage";
+import UtilitiesListPage from "../features/utilities/UtilitiesListPage";
+import MeterReadingFormPage from "../features/utilities/MeterReadingFormPage";
+import BulkMeterReadingPage from "../features/utilities/BulkMeterReadingPage";
+import InvoicesListPage from "../features/invoices/InvoicesListPage";
+import InvoiceDetailPage from "../features/invoices/InvoiceDetailPage";
 import TenantPortalPage from "../features/tenant/TenantPortalPage";
 import { useAuth } from "../context/useAuth";
 import type { ReactNode } from "react";
@@ -47,9 +57,26 @@ export default function AppRouter() {
             path="dashboard"
             element={<div>Dashboard (module tiếp theo)</div>}
           />
+
           <Route path="rooms" element={<RoomsListPage />} />
           <Route path="rooms/new" element={<RoomFormPage />} />
           <Route path="rooms/:id/edit" element={<RoomFormPage />} />
+
+          <Route path="tenants" element={<TenantsListPage />} />
+          <Route path="tenants/new" element={<TenantFormPage />} />
+          <Route path="tenants/:id/edit" element={<TenantFormPage />} />
+
+          <Route path="contracts" element={<ContractsListPage />} />
+          <Route path="contracts/new" element={<ContractFormPage />} />
+          <Route path="contracts/:id" element={<ContractDetailPage />} />
+
+          <Route path="utilities" element={<UtilitiesListPage />} />
+          <Route path="utilities/new" element={<MeterReadingFormPage />} />
+          <Route path="utilities/:id/edit" element={<MeterReadingFormPage />} />
+          <Route path="utilities/bulk" element={<BulkMeterReadingPage />} />
+
+          <Route path="invoices" element={<InvoicesListPage />} />
+          <Route path="invoices/:id" element={<InvoiceDetailPage />} />
         </Route>
         <Route path="/" element={<Navigate to="/login" replace />} />
       </Routes>

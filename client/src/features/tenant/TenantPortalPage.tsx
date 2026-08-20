@@ -1,7 +1,22 @@
+import { useEffect, useState } from "react";
 import { useAuth } from "../../context/useAuth";
+import { getMyContract, getMyInvoices } from "./api";
 
 export default function TenantPortalPage() {
   const { user, logout } = useAuth();
+  const [contract, setContract] = useState<any>(null);
+  const [invoices, setInvoices] = useState<any[]>([]);
+
+  useEffect(() => {
+    getMyContract()
+      .then(setContract)
+      .catch(() => setContract(null));
+    getMyInvoices()
+      .then(setInvoices)
+      .catch(() => setInvoices([]));
+  }, []);
+
+  const currentInvoice = invoices.find((i) => i.status !== "PAID");
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -12,13 +27,17 @@ export default function TenantPortalPage() {
             🏠
           </div>
           <div>
-            <h1 className="font-bold text-slate-900 leading-tight">BoardingSaaS</h1>
+            <h1 className="font-bold text-slate-900 leading-tight">
+              BoardingSaaS
+            </h1>
             <p className="text-xs text-slate-500">Cổng thông tin người thuê</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <div className="text-sm font-semibold text-slate-800">{user?.fullName}</div>
+            <div className="text-sm font-semibold text-slate-800">
+              {user?.fullName}
+            </div>
             <div className="text-xs text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full inline-block font-medium">
               Khách thuê phòng
             </div>
@@ -37,9 +56,12 @@ export default function TenantPortalPage() {
         {/* Welcome Banner */}
         <div className="bg-gradient-to-r from-teal-700 to-teal-900 rounded-2xl p-6 text-white shadow-md flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold mb-1">Xin chào, {user?.fullName}! 👋</h2>
+            <h2 className="text-2xl font-bold mb-1">
+              Xin chào, {user?.fullName}! 👋
+            </h2>
             <p className="text-teal-100 text-sm">
-              Chào mừng bạn đến với hệ thống quản lý thuê phòng. Bạn có thể theo dõi hóa đơn và gửi yêu cầu sửa chữa tại đây.
+              Chào mừng bạn đến với hệ thống quản lý thuê phòng. Bạn có thể theo
+              dõi hóa đơn và gửi yêu cầu sửa chữa tại đây.
             </p>
           </div>
           <div className="hidden sm:block text-5xl">🏢</div>
@@ -51,16 +73,32 @@ export default function TenantPortalPage() {
             <div className="text-slate-500 text-xs font-semibold uppercase tracking-wider mb-2">
               📄 Hợp đồng thuê
             </div>
-            <div className="text-lg font-bold text-slate-800">Đang cập nhật</div>
-            <p className="text-xs text-slate-400 mt-1">Liên hệ chủ trọ để kích hoạt phòng</p>
+            <div className="text-lg font-bold text-slate-800">
+              {contract
+                ? `Phòng ${contract.room.roomNumber}`
+                : "Chưa có hợp đồng"}
+            </div>
+            <p className="text-xs text-slate-400 mt-1">
+              {contract
+                ? `Hiệu lực đến ${new Date(contract.endDate).toLocaleDateString("vi-VN")}`
+                : "Liên hệ chủ trọ để kích hoạt phòng"}
+            </p>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div className="text-slate-500 text-xs font-semibold uppercase tracking-wider mb-2">
               🧾 Hóa đơn tháng này
             </div>
-            <div className="text-lg font-bold text-teal-700">0 đ</div>
-            <p className="text-xs text-slate-400 mt-1">Chưa có hóa đơn phát sinh</p>
+            <div className="text-lg font-bold text-slate-800">
+              {currentInvoice
+                ? `${Number(currentInvoice.totalAmount).toLocaleString("vi-VN")}đ`
+                : "Không có hóa đơn"}
+            </div>
+            <p className="text-xs text-slate-400 mt-1">
+              {currentInvoice
+                ? `Hạn: ${new Date(currentInvoice.dueDate).toLocaleDateString("vi-VN")}`
+                : ""}
+            </p>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
@@ -68,25 +106,35 @@ export default function TenantPortalPage() {
               🔧 Yêu cầu hỗ trợ
             </div>
             <div className="text-lg font-bold text-slate-800">0 yêu cầu</div>
-            <p className="text-xs text-slate-400 mt-1">Tất cả dịch vụ hoạt động tốt</p>
+            <p className="text-xs text-slate-400 mt-1">
+              Tất cả dịch vụ hoạt động tốt
+            </p>
           </div>
         </div>
 
         {/* Informational Card */}
         <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-          <h3 className="font-bold text-slate-800 text-base mb-3">Thông tin tài khoản</h3>
+          <h3 className="font-bold text-slate-800 text-base mb-3">
+            Thông tin tài khoản
+          </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div className="p-3 bg-slate-50 rounded-lg">
               <span className="text-slate-500 block text-xs">Họ và tên:</span>
-              <span className="font-medium text-slate-800">{user?.fullName}</span>
+              <span className="font-medium text-slate-800">
+                {user?.fullName}
+              </span>
             </div>
             <div className="p-3 bg-slate-50 rounded-lg">
               <span className="text-slate-500 block text-xs">Email:</span>
               <span className="font-medium text-slate-800">{user?.email}</span>
             </div>
             <div className="p-3 bg-slate-50 rounded-lg">
-              <span className="text-slate-500 block text-xs">Vai trò hệ thống:</span>
-              <span className="font-medium text-teal-700">Người thuê (TENANT)</span>
+              <span className="text-slate-500 block text-xs">
+                Vai trò hệ thống:
+              </span>
+              <span className="font-medium text-teal-700">
+                Người thuê (TENANT)
+              </span>
             </div>
             <div className="p-3 bg-slate-50 rounded-lg">
               <span className="text-slate-500 block text-xs">Trạng thái:</span>

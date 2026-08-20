@@ -19,7 +19,6 @@ export default function RoomsListPage() {
     load();
   }, [load]);
 
-
   async function handleDelete(id: string) {
     if (!confirm("Xoá phòng này?")) return;
     await deleteRoom(id);

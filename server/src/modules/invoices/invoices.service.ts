@@ -1,6 +1,10 @@
 import { prisma } from "../../lib/prisma";
 import { calculateBilling, calculateTotalAmount } from "../../lib/billing";
-import type { BulkCreateInvoiceInput, CreateInvoiceInput, MarkAsPaidInput } from "./invoices.schema";
+import type {
+  BulkCreateInvoiceInput,
+  CreateInvoiceInput,
+  MarkAsPaidInput,
+} from "./invoices.schema";
 
 export async function listInvoices(params: {
   status?: string;
@@ -40,10 +44,18 @@ export async function getInvoiceById(id: string) {
 export async function createInvoice(input: CreateInvoiceInput) {
   // Kiểm tra trùng lặp
   const existing = await prisma.invoice.findUnique({
-    where: { contractId_month_year: { contractId: input.contractId, month: input.month, year: input.year } },
+    where: {
+      contractId_month_year: {
+        contractId: input.contractId,
+        month: input.month,
+        year: input.year,
+      },
+    },
   });
   if (existing) {
-    const err: any = new Error(`Hóa đơn tháng ${input.month}/${input.year} cho hợp đồng này đã tồn tại.`);
+    const err: any = new Error(
+      `Hóa đơn tháng ${input.month}/${input.year} cho hợp đồng này đã tồn tại.`,
+    );
     err.status = 409;
     throw err;
   }
@@ -78,10 +90,17 @@ export async function createInvoice(input: CreateInvoiceInput) {
 
 export interface BulkCreateResult {
   created: { contractId: string; roomNumber: string; tenantName: string }[];
-  skipped: { contractId: string; roomNumber: string; tenantName: string; reason: string }[];
+  skipped: {
+    contractId: string;
+    roomNumber: string;
+    tenantName: string;
+    reason: string;
+  }[];
 }
 
-export async function bulkCreateInvoices(input: BulkCreateInvoiceInput): Promise<BulkCreateResult> {
+export async function bulkCreateInvoices(
+  input: BulkCreateInvoiceInput,
+): Promise<BulkCreateResult> {
   const { month, year, dueDay } = input;
 
   // Tìm tất cả hợp đồng ACTIVE
@@ -96,11 +115,17 @@ export async function bulkCreateInvoices(input: BulkCreateInvoiceInput): Promise
   const dueDate = new Date(year, month, dueDay); // month là tháng sau (0-indexed)
 
   for (const contract of activeContracts) {
-    const roomInfo = { contractId: contract.id, roomNumber: contract.room.roomNumber, tenantName: contract.tenant.fullName };
+    const roomInfo = {
+      contractId: contract.id,
+      roomNumber: contract.room.roomNumber,
+      tenantName: contract.tenant.fullName,
+    };
 
     // Kiểm tra đã có hóa đơn chưa
     const existingInvoice = await prisma.invoice.findUnique({
-      where: { contractId_month_year: { contractId: contract.id, month, year } },
+      where: {
+        contractId_month_year: { contractId: contract.id, month, year },
+      },
     });
     if (existingInvoice) {
       result.skipped.push({ ...roomInfo, reason: "Hóa đơn đã tồn tại" });
@@ -113,7 +138,10 @@ export async function bulkCreateInvoices(input: BulkCreateInvoiceInput): Promise
     });
 
     if (!meterReading) {
-      result.skipped.push({ ...roomInfo, reason: "Chưa nhập chỉ số điện nước" });
+      result.skipped.push({
+        ...roomInfo,
+        reason: "Chưa nhập chỉ số điện nước",
+      });
       continue;
     }
 
@@ -126,7 +154,12 @@ export async function bulkCreateInvoices(input: BulkCreateInvoiceInput): Promise
     });
 
     const roomFee = Number(contract.monthlyRent);
-    const totalAmount = calculateTotalAmount(roomFee, billing.electricityFee, billing.waterFee, 0);
+    const totalAmount = calculateTotalAmount(
+      roomFee,
+      billing.electricityFee,
+      billing.waterFee,
+      0,
+    );
 
     await prisma.invoice.create({
       data: {
@@ -150,8 +183,13 @@ export async function bulkCreateInvoices(input: BulkCreateInvoiceInput): Promise
   return result;
 }
 
-export async function markInvoiceAsPaid(invoiceId: string, input: MarkAsPaidInput) {
-  const invoice = await prisma.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
+export async function markInvoiceAsPaid(
+  invoiceId: string,
+  input: MarkAsPaidInput,
+) {
+  const invoice = await prisma.invoice.findUniqueOrThrow({
+    where: { id: invoiceId },
+  });
 
   if (invoice.status === "PAID") {
     const err: any = new Error("Hóa đơn này đã được thanh toán rồi.");

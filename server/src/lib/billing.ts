@@ -1,4 +1,7 @@
-import { ELECTRICITY_PRICE_PER_KWH, WATER_PRICE_PER_M3 } from "../constants/billing";
+import {
+  ELECTRICITY_PRICE_PER_KWH,
+  WATER_PRICE_PER_M3,
+} from "../constants/billing";
 
 export interface MeterData {
   electricityOld: number;
@@ -8,10 +11,10 @@ export interface MeterData {
 }
 
 export interface BillingBreakdown {
-  electricityUsage: number;   // kWh
-  waterUsage: number;         // m³
-  electricityFee: number;     // đ
-  waterFee: number;           // đ
+  electricityUsage: number; // kWh
+  waterUsage: number; // m³
+  electricityFee: number; // đ
+  waterFee: number; // đ
 }
 
 /**
@@ -21,11 +24,16 @@ export interface BillingBreakdown {
  *   waterFee = (waterNew - waterOld) * WATER_PRICE_PER_M3
  */
 export function calculateBilling(meter: MeterData): BillingBreakdown {
-  const electricityUsage = Math.max(0, meter.electricityNew - meter.electricityOld);
+  const electricityUsage = Math.max(
+    0,
+    meter.electricityNew - meter.electricityOld,
+  );
   const waterUsage = Math.max(0, meter.waterNew - meter.waterOld);
 
   // Làm tròn về số nguyên (đồng)
-  const electricityFee = Math.round(electricityUsage * ELECTRICITY_PRICE_PER_KWH);
+  const electricityFee = Math.round(
+    electricityUsage * ELECTRICITY_PRICE_PER_KWH,
+  );
   const waterFee = Math.round(waterUsage * WATER_PRICE_PER_M3);
 
   return {

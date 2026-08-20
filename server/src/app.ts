@@ -6,6 +6,7 @@ import tenantsRoutes from "./modules/tenants/tenants.routes";
 import contractsRoutes from "./modules/contracts/contracts.routes";
 import utilitiesRoutes from "./modules/utilities/utilities.routes";
 import invoicesRoutes from "./modules/invoices/invoices.routes";
+import tenantPortalRoutes from "./modules/tenant-portal/tenant-portal.routes";
 import { errorHandler } from "./middleware/errorHandler";
 
 const app = express();
@@ -20,8 +21,8 @@ app.use("/api/tenants", tenantsRoutes);
 app.use("/api/contracts", contractsRoutes);
 app.use("/api/utilities", utilitiesRoutes);
 app.use("/api/invoices", invoicesRoutes);
+app.use("/api/tenant-portal", tenantPortalRoutes);
 
 app.use(errorHandler);
 
 export default app;
-

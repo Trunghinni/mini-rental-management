@@ -34,14 +34,20 @@ export async function create(req: Request, res: Response, next: NextFunction) {
     res
       .status(201)
       .json(
-        await invoicesService.createInvoice(createInvoiceSchema.parse(req.body)),
+        await invoicesService.createInvoice(
+          createInvoiceSchema.parse(req.body),
+        ),
       );
   } catch (err) {
     next(err);
   }
 }
 
-export async function bulkCreate(req: Request, res: Response, next: NextFunction) {
+export async function bulkCreate(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     res.json(
       await invoicesService.bulkCreateInvoices(
@@ -53,7 +59,11 @@ export async function bulkCreate(req: Request, res: Response, next: NextFunction
   }
 }
 
-export async function markAsPaid(req: Request, res: Response, next: NextFunction) {
+export async function markAsPaid(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     res.json(
       await invoicesService.markInvoiceAsPaid(

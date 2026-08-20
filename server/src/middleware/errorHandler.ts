@@ -20,7 +20,8 @@ export function errorHandler(
 
   // Handle Prisma known request errors
   if (err?.code === "P2002") {
-    const target = (err.meta?.target as string[])?.join(", ") || "trường dữ liệu";
+    const target =
+      (err.meta?.target as string[])?.join(", ") || "trường dữ liệu";
     res.status(409).json({
       message: `Dữ liệu đã tồn tại trùng lặp (${target}).`,
     });
@@ -46,8 +47,5 @@ export function errorHandler(
   }
 
   const status = typeof err.status === "number" ? err.status : 500;
-  res
-    .status(status)
-    .json({ message: err.message || "Lỗi hệ thống" });
+  res.status(status).json({ message: err.message || "Lỗi hệ thống" });
 }
-

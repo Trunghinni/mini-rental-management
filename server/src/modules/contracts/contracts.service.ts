@@ -1,5 +1,8 @@
-  import { prisma } from "../../lib/prisma";
-import type { CreateContractInput, UpdateContractInput } from "./contracts.schema";
+import { prisma } from "../../lib/prisma";
+import type {
+  CreateContractInput,
+  UpdateContractInput,
+} from "./contracts.schema";
 
 export async function listContracts(params: {
   status?: string;
@@ -14,8 +17,16 @@ export async function listContracts(params: {
       ...(params.tenantId && { tenantId: params.tenantId }),
       ...(params.search && {
         OR: [
-          { room: { roomNumber: { contains: params.search, mode: "insensitive" } } },
-          { tenant: { fullName: { contains: params.search, mode: "insensitive" } } },
+          {
+            room: {
+              roomNumber: { contains: params.search, mode: "insensitive" },
+            },
+          },
+          {
+            tenant: {
+              fullName: { contains: params.search, mode: "insensitive" },
+            },
+          },
         ],
       }),
     },
@@ -43,9 +54,13 @@ export async function getContractById(id: string) {
 
 export async function createContract(input: CreateContractInput) {
   // Kiểm tra phòng phải đang VACANT
-  const room = await prisma.room.findUniqueOrThrow({ where: { id: input.roomId } });
+  const room = await prisma.room.findUniqueOrThrow({
+    where: { id: input.roomId },
+  });
   if (room.status !== "VACANT") {
-    const err: any = new Error("Phòng này không còn trống. Chỉ có thể tạo hợp đồng cho phòng đang trống.");
+    const err: any = new Error(
+      "Phòng này không còn trống. Chỉ có thể tạo hợp đồng cho phòng đang trống.",
+    );
     err.status = 409;
     throw err;
   }

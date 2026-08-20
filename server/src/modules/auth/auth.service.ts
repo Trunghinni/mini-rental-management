@@ -25,7 +25,7 @@ export async function registerUser(input: RegisterInput) {
       email: input.email,
       phone: input.phone,
       passwordHash,
-      role: input.role,
+      role: "TENANT",
     },
   });
 
@@ -50,7 +50,6 @@ export async function registerUser(input: RegisterInput) {
     token: signToken({ userId: user.id, role: user.role }),
     user: sanitize(user),
   };
-
 }
 
 export async function loginUser(input: LoginInput) {
