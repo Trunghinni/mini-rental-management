@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { listRooms, deleteRoom } from "./api";
 import type { Room } from "./types";
@@ -9,15 +9,16 @@ export default function RoomsListPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setRooms(await listRooms({ search }));
     setLoading(false);
-  }
+  }, [search]);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
+
 
   async function handleDelete(id: string) {
     if (!confirm("Xoá phòng này?")) return;

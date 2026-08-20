@@ -1,6 +1,11 @@
 import express from "express";
 import cors from "cors";
 import authRoutes from "./modules/auth/auth.routes";
+import roomsRoutes from "./modules/rooms/rooms.routes";
+import tenantsRoutes from "./modules/tenants/tenants.routes";
+import contractsRoutes from "./modules/contracts/contracts.routes";
+import utilitiesRoutes from "./modules/utilities/utilities.routes";
+import invoicesRoutes from "./modules/invoices/invoices.routes";
 import { errorHandler } from "./middleware/errorHandler";
 
 const app = express();
@@ -10,7 +15,13 @@ app.use(express.json());
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
 app.use("/api/auth", authRoutes);
+app.use("/api/rooms", roomsRoutes);
+app.use("/api/tenants", tenantsRoutes);
+app.use("/api/contracts", contractsRoutes);
+app.use("/api/utilities", utilitiesRoutes);
+app.use("/api/invoices", invoicesRoutes);
 
 app.use(errorHandler);
 
 export default app;
+

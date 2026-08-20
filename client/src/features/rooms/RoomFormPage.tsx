@@ -48,7 +48,7 @@ export default function RoomFormPage() {
         }),
       );
     }
-  }, [id]);
+  }, [id, isEdit]);
 
   function toggleAmenity(a: string) {
     setForm((f) => ({

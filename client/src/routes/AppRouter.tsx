@@ -4,7 +4,8 @@ import RegisterPage from "../features/auth/RegisterPage";
 import OwnerLayout from "../components/layout/OwnerLayout";
 import RoomsListPage from "../features/rooms/RoomsListPage";
 import RoomFormPage from "../features/rooms/RoomFormPage";
-import { useAuth } from "../context/AuthContext";
+import TenantPortalPage from "../features/tenant/TenantPortalPage";
+import { useAuth } from "../context/useAuth";
 import type { ReactNode } from "react";
 
 function RequireOwner({ children }: { children: ReactNode }) {
@@ -14,12 +15,26 @@ function RequireOwner({ children }: { children: ReactNode }) {
   return children;
 }
 
+function RequireTenant({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  return children;
+}
+
 export default function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/tenant"
+          element={
+            <RequireTenant>
+              <TenantPortalPage />
+            </RequireTenant>
+          }
+        />
         <Route
           path="/owner"
           element={

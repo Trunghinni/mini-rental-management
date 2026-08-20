@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { registerRequest } from "./api";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 export default function RegisterPage() {
-  const [role, setRole] = useState<"OWNER" | "TENANT">("OWNER");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -18,6 +17,10 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (!fullName || !email || !phone || !password) {
+      setError("Vui lòng điền đầy đủ các thông tin bắt buộc");
+      return;
+    }
     if (password !== confirmPassword) {
       setError("Mật khẩu xác nhận không khớp");
       return;
@@ -29,10 +32,10 @@ export default function RegisterPage() {
         email,
         phone,
         password,
-        role,
+        role: "TENANT",
       });
       login(token, user);
-      navigate(role === "TENANT" ? "/tenant" : "/owner/dashboard");
+      navigate(user.role === "TENANT" ? "/tenant" : "/owner/dashboard");
     } catch (err: any) {
       setError(err.response?.data?.message || "Đăng ký thất bại");
     } finally {
@@ -44,23 +47,25 @@ export default function RegisterPage() {
     <div className="min-h-screen flex">
       <div className="hidden md:flex flex-1 bg-gradient-to-br from-teal-600 to-teal-800 items-center justify-end text-white p-12">
         <div className="max-w-sm">
+          <div className="w-16 h-16 bg-white/20 rounded-2xl mb-6 flex items-center justify-center text-3xl">
+            🏠
+          </div>
           <h2 className="text-3xl font-bold mb-3">
-            Quản lý phòng trọ dễ dàng hơn bao giờ hết
+            Dành cho khách thuê phòng
           </h2>
-          <p className="text-teal-100">
-            Nền tảng tối ưu vận hành, quản lý doanh thu và chăm sóc khách thuê
-            hiệu quả.
+          <p className="text-teal-100 leading-relaxed">
+            Theo dõi hóa đơn tiền phòng, số điện nước hàng tháng, hợp đồng thuê và gửi yêu cầu sửa chữa một cách nhanh chóng, minh bạch.
           </p>
         </div>
       </div>
 
       <div className="flex-1 flex items-center justify-center p-8">
         <form onSubmit={handleSubmit} className="w-full max-w-md">
-          <h1 className="text-xl font-bold text-slate-900 mb-1">
-            Đăng ký tài khoản
+          <h1 className="text-2xl font-bold text-slate-900 mb-1">
+            Đăng ký người thuê
           </h1>
-          <p className="text-slate-500 mb-6">
-            Tạo tài khoản để bắt đầu sử dụng dịch vụ
+          <p className="text-slate-500 mb-6 text-sm">
+            Tạo tài khoản người thuê để theo dõi phòng trọ của bạn
           </p>
 
           {error && (
@@ -69,78 +74,74 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <p className="text-sm font-medium text-slate-700 mb-2">
-            Bạn đăng ký với vai trò nào?
-          </p>
-          <div className="grid grid-cols-2 gap-3 mb-5">
-            <button
-              type="button"
-              onClick={() => setRole("OWNER")}
-              className={`text-left border rounded-xl p-3 ${role === "OWNER" ? "border-teal-600 bg-teal-50" : "border-slate-200"}`}
-            >
-              <div className="font-medium text-slate-900">🏢 Chủ trọ</div>
-              <div className="text-xs text-slate-500">
-                Quản lý nhà trọ của bạn
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole("TENANT")}
-              className={`text-left border rounded-xl p-3 ${role === "TENANT" ? "border-teal-600 bg-teal-50" : "border-slate-200"}`}
-            >
-              <div className="font-medium text-slate-900">🙋 Người thuê</div>
-              <div className="text-xs text-slate-500">
-                Theo dõi hóa đơn và hợp đồng thuê phòng
-              </div>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 mb-4">
-            <input
-              className="border border-slate-300 rounded-lg px-3 py-2"
-              placeholder="Họ tên"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-            />
-            <input
-              className="border border-slate-300 rounded-lg px-3 py-2"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <input
-              className="border border-slate-300 rounded-lg px-3 py-2"
-              placeholder="Số điện thoại"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-            <input
-              type="password"
-              className="border border-slate-300 rounded-lg px-3 py-2"
-              placeholder="Mật khẩu"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <input
-              type="password"
-              className="border border-slate-300 rounded-lg px-3 py-2"
-              placeholder="Xác nhận mật khẩu"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
+          <div className="space-y-4 mb-5">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Họ và tên *</label>
+              <input
+                required
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                placeholder="Ví dụ: Nguyễn Văn A"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Email *</label>
+              <input
+                required
+                type="email"
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                placeholder="email@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Số điện thoại *</label>
+              <input
+                required
+                type="tel"
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                placeholder="0912345678"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Mật khẩu *</label>
+              <input
+                required
+                type="password"
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                placeholder="Tối thiểu 6 ký tự"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Xác nhận mật khẩu *</label>
+              <input
+                required
+                type="password"
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                placeholder="Nhập lại mật khẩu"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-teal-700 hover:bg-teal-800 text-white rounded-lg py-2.5 font-medium disabled:opacity-60"
+            className="w-full bg-teal-700 hover:bg-teal-800 text-white rounded-lg py-2.5 font-medium disabled:opacity-60 transition-colors"
           >
-            {loading ? "Đang đăng ký..." : "Đăng ký"}
+            {loading ? "Đang đăng ký..." : "Đăng ký tài khoản người thuê"}
           </button>
 
-          <p className="text-center text-sm text-slate-500 mt-4">
+          <p className="text-center text-sm text-slate-500 mt-5">
             Đã có tài khoản?{" "}
-            <a href="/login" className="text-teal-600 hover:underline">
+            <a href="/login" className="text-teal-600 font-medium hover:underline">
               Đăng nhập
             </a>
           </p>

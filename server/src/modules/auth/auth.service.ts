@@ -29,10 +29,28 @@ export async function registerUser(input: RegisterInput) {
     },
   });
 
+  // Link with Tenant profile if exists with matching phone
+  if (user.role === "TENANT" && input.phone) {
+    try {
+      const existingTenant = await prisma.tenant.findUnique({
+        where: { phone: input.phone },
+      });
+      if (existingTenant && !existingTenant.userId) {
+        await prisma.tenant.update({
+          where: { id: existingTenant.id },
+          data: { userId: user.id, email: user.email },
+        });
+      }
+    } catch {
+      // Ignore link error if tenant table update fails
+    }
+  }
+
   return {
     token: signToken({ userId: user.id, role: user.role }),
     user: sanitize(user),
   };
+
 }
 
 export async function loginUser(input: LoginInput) {

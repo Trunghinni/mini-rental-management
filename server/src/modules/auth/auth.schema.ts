@@ -5,8 +5,9 @@ export const registerSchema = z.object({
   email: z.string().email("Email không hợp lệ"),
   phone: z.string().min(9, "Số điện thoại không hợp lệ"),
   password: z.string().min(6, "Mật khẩu tối thiểu 6 ký tự"),
-  role: z.enum(["OWNER", "TENANT"]),
+  role: z.enum(["OWNER", "STAFF", "TENANT"]).default("TENANT"),
 });
+
 
 export const loginSchema = z.object({
   emailOrPhone: z.string().min(3),
