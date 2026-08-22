@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { getInvoice, markAsPaid } from "./api";
+import { api } from "../../services/api";
 import type { Invoice } from "./types";
 import InvoiceStatusBadge from "./InvoiceStatusBadge";
 
 export default function InvoiceDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -17,11 +19,28 @@ export default function InvoiceDetailPage() {
   }, [id]);
 
   async function handleMarkPaid() {
-    if (!id || !confirm("Xác nhận hóa đơn này đã được thanh toán?")) return;
+    if (!id || !confirm("Xác nhận đánh dấu hóa đơn này đã thanh toán thủ công?")) return;
     setSaving(true);
-    await markAsPaid(id);
-    await load();
-    setSaving(false);
+    try {
+      await markAsPaid(id);
+      await load();
+      navigate("/owner/payments/result?status=success");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleVnpayPay() {
+    if (!id) return;
+    setSaving(true);
+    try {
+      const res = await api.post<{ paymentUrl: string }>("/payments/vnpay/create", { invoiceId: id });
+      // Redirect sang cổng VNPay
+      window.location.href = res.data.paymentUrl;
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Không tạo được URL thanh toán.");
+      setSaving(false);
+    }
   }
 
   if (!invoice) return <div className="text-slate-400">Đang tải...</div>;
@@ -32,13 +51,23 @@ export default function InvoiceDetailPage() {
         <h1 className="text-xl font-bold text-slate-900">Chi tiết hóa đơn</h1>
         <div className="flex gap-2">
           {invoice.status !== "PAID" && (
-            <button
-              onClick={handleMarkPaid}
-              disabled={saving}
-              className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-60"
-            >
-              {saving ? "Đang lưu..." : "Đánh dấu đã thanh toán"}
-            </button>
+            <>
+              <button
+                onClick={handleVnpayPay}
+                disabled={saving}
+                className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                <span>🏦</span>
+                {saving ? "Đang xử lý..." : "Thanh toán VNPay"}
+              </button>
+              <button
+                onClick={handleMarkPaid}
+                disabled={saving}
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {saving ? "Đang lưu..." : "Đánh dấu đã TT"}
+              </button>
+            </>
           )}
           <button
             onClick={() => window.print()}

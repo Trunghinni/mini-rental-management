@@ -4,128 +4,271 @@ import { listRooms, deleteRoom } from "./api";
 import type { Room } from "./types";
 import RoomStatusBadge from "./RoomStatusBadge";
 
+const statusFilters = [
+  { label: "Tất cả", value: "" },
+  { label: "Trống", value: "VACANT" },
+  { label: "Đang thuê", value: "OCCUPIED" },
+  { label: "Đang sửa", value: "REPAIR" },
+];
+
 export default function RoomsListPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setRooms(await listRooms({ search }));
+    setRooms(
+      await listRooms({ search, status: statusFilter || undefined }),
+    );
     setLoading(false);
-  }, [search]);
+  }, [search, statusFilter]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function handleDelete(id: string) {
-    if (!confirm("Xoá phòng này?")) return;
+    if (!confirm("Xoá phòng này? Hành động không thể hoàn tác.")) return;
     await deleteRoom(id);
     load();
   }
 
+  const stats = {
+    total: rooms.length,
+    vacant: rooms.filter((r) => r.status === "VACANT").length,
+    occupied: rooms.filter((r) => r.status === "OCCUPIED").length,
+    repair: rooms.filter((r) => r.status === "REPAIR").length,
+  };
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-xl font-bold text-slate-900">Quản lý Phòng</h1>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Quản lý Phòng</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Theo dõi và quản lý tất cả các phòng trọ.
+          </p>
+        </div>
         <Link
           to="/owner/rooms/new"
-          className="bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium"
+          className="flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800 transition-colors"
         >
           + Thêm phòng
         </Link>
       </div>
 
-      <div className="flex gap-2 mb-4">
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: "Tổng phòng", value: stats.total, color: "slate" },
+          { label: "Đang trống", value: stats.vacant, color: "emerald" },
+          { label: "Đang thuê", value: stats.occupied, color: "blue" },
+          { label: "Đang sửa", value: stats.repair, color: "amber" },
+        ].map((s) => (
+          <div
+            key={s.label}
+            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+          >
+            <p className="text-xs font-medium text-slate-400">{s.label}</p>
+            <p
+              className={`mt-1.5 text-2xl font-bold ${
+                s.color === "emerald"
+                  ? "text-emerald-600"
+                  : s.color === "blue"
+                    ? "text-blue-600"
+                    : s.color === "amber"
+                      ? "text-amber-600"
+                      : "text-slate-800"
+              }`}
+            >
+              {s.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Search + Filter */}
+      <div className="flex flex-wrap gap-2">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && load()}
           placeholder="Tìm số phòng..."
-          className="border border-slate-300 rounded-lg px-3 py-2 text-sm flex-1 max-w-xs"
+          className="flex-1 min-w-[180px] max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-400/20"
         />
-        <button
-          onClick={load}
-          className="border border-slate-300 rounded-lg px-4 py-2 text-sm"
-        >
-          Lọc
-        </button>
+        <div className="flex gap-1.5">
+          {statusFilters.map((f) => (
+            <button
+              key={f.value}
+              onClick={() => setStatusFilter(f.value)}
+              className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                statusFilter === f.value
+                  ? "bg-teal-700 text-white"
+                  : "border border-slate-300 text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-slate-500 text-left">
-            <tr>
-              <th className="px-4 py-3">Số phòng</th>
-              <th className="px-4 py-3">Tầng</th>
-              <th className="px-4 py-3">Diện tích</th>
-              <th className="px-4 py-3">Giá</th>
-              <th className="px-4 py-3">Trạng thái</th>
-              <th className="px-4 py-3">Người thuê</th>
-              <th className="px-4 py-3">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={7}
-                  className="px-4 py-6 text-center text-slate-400"
-                >
-                  Đang tải...
-                </td>
-              </tr>
-            ) : rooms.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={7}
-                  className="px-4 py-6 text-center text-slate-400"
-                >
-                  Chưa có phòng nào
-                </td>
-              </tr>
-            ) : (
-              rooms.map((room) => (
-                <tr key={room.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3 font-medium">{room.roomNumber}</td>
-                  <td className="px-4 py-3">Tầng {room.floor}</td>
-                  <td className="px-4 py-3">{room.area}</td>
-                  <td className="px-4 py-3">
-                    {Number(room.price).toLocaleString("vi-VN")}đ
-                  </td>
-                  <td className="px-4 py-3">
-                    <RoomStatusBadge status={room.status} />
-                  </td>
-                  <td className="px-4 py-3">
-                    {room.contracts?.[0]?.tenant.fullName || "-"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      to={`/owner/rooms/${room.id}`}
-                      className="text-teal-600 mr-3"
+      {/* Table */}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        {loading ? (
+          <div className="divide-y divide-slate-50">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex items-center gap-4 px-5 py-4">
+                <div className="h-4 w-12 animate-pulse rounded bg-slate-100" />
+                <div className="h-4 w-10 animate-pulse rounded bg-slate-100" />
+                <div className="h-4 w-16 animate-pulse rounded bg-slate-100" />
+                <div className="h-4 w-20 animate-pulse rounded bg-slate-100" />
+                <div className="h-6 w-20 animate-pulse rounded-full bg-slate-100" />
+              </div>
+            ))}
+          </div>
+        ) : rooms.length === 0 ? (
+          <div className="py-16 text-center">
+            <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-slate-100 text-2xl">
+              🏠
+            </div>
+            <p className="font-medium text-slate-700">Chưa có phòng nào</p>
+            <p className="mt-1 text-sm text-slate-400">
+              Thêm phòng đầu tiên để bắt đầu quản lý.
+            </p>
+            <Link
+              to="/owner/rooms/new"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+            >
+              + Thêm phòng
+            </Link>
+          </div>
+        ) : (
+          <>
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-5 py-3.5">Số phòng</th>
+                    <th className="px-5 py-3.5">Tầng</th>
+                    <th className="px-5 py-3.5">Diện tích</th>
+                    <th className="px-5 py-3.5">Giá/tháng</th>
+                    <th className="px-5 py-3.5">Trạng thái</th>
+                    <th className="px-5 py-3.5">Người thuê</th>
+                    <th className="px-5 py-3.5">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rooms.map((room) => (
+                    <tr
+                      key={room.id}
+                      className="border-t border-slate-100 hover:bg-slate-50/50 transition-colors"
                     >
-                      Xem
-                    </Link>
-                    <Link
-                      to={`/owner/rooms/${room.id}/edit`}
-                      className="text-slate-600 mr-3"
-                    >
-                      Sửa
-                    </Link>
-                    <button
-                      onClick={() => handleDelete(room.id)}
-                      className="text-red-500"
-                    >
-                      Xoá
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+                      <td className="px-5 py-3.5 font-semibold text-slate-900">
+                        {room.roomNumber}
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-600">
+                        Tầng {room.floor}
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-600">
+                        {room.area} m²
+                      </td>
+                      <td className="px-5 py-3.5 font-medium text-teal-700">
+                        {Number(room.price).toLocaleString("vi-VN")}đ
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <RoomStatusBadge status={room.status} />
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-600">
+                        {room.contracts?.[0]?.tenant.fullName || (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <Link
+                            to={`/owner/rooms/${room.id}`}
+                            className="text-teal-600 hover:text-teal-700 font-medium"
+                          >
+                            Xem
+                          </Link>
+                          <Link
+                            to={`/owner/rooms/${room.id}/edit`}
+                            className="text-slate-600 hover:text-slate-800 font-medium"
+                          >
+                            Sửa
+                          </Link>
+                          <button
+                            onClick={() => handleDelete(room.id)}
+                            className="text-red-500 hover:text-red-700 font-medium"
+                          >
+                            Xoá
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile cards */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {rooms.map((room) => (
+                <div key={room.id} className="p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-slate-900">
+                          Phòng {room.roomNumber}
+                        </span>
+                        <RoomStatusBadge status={room.status} />
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-400">
+                        Tầng {room.floor} · {room.area} m² ·{" "}
+                        {Number(room.price).toLocaleString("vi-VN")}đ
+                      </p>
+                      {room.contracts?.[0] && (
+                        <p className="mt-1 text-xs text-slate-500">
+                          👤 {room.contracts[0].tenant.fullName}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex gap-3 text-sm">
+                      <Link
+                        to={`/owner/rooms/${room.id}`}
+                        className="text-teal-600 font-medium"
+                      >
+                        Xem
+                      </Link>
+                      <Link
+                        to={`/owner/rooms/${room.id}/edit`}
+                        className="text-slate-600 font-medium"
+                      >
+                        Sửa
+                      </Link>
+                      <button
+                        onClick={() => handleDelete(room.id)}
+                        className="text-red-500 font-medium"
+                      >
+                        Xoá
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
+
+      <p className="text-right text-xs text-slate-400">
+        Hiển thị {rooms.length} phòng
+      </p>
     </div>
   );
 }

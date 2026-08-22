@@ -70,3 +70,29 @@ export async function loginUser(input: LoginInput) {
     user: sanitize(user),
   };
 }
+
+export async function getProfile(userId: string) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  return sanitize(user);
+}
+
+export async function updateProfile(userId: string, data: { fullName?: string; phone?: string }) {
+  if (data.phone) {
+    const existing = await prisma.user.findFirst({ where: { phone: data.phone, NOT: { id: userId } } });
+    if (existing) {
+      const err: any = new Error("Số điện thoại này đã được sử dụng."); err.status = 409; throw err;
+    }
+  }
+  const user = await prisma.user.update({ where: { id: userId }, data });
+  return sanitize(user);
+}
+
+export async function changeUserPassword(userId: string, currentPassword: string, newPassword: string) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    const err: any = new Error("Mật khẩu hiện tại không đúng."); err.status = 400; throw err;
+  }
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
+  return { message: "Mật khẩu đã được cập nhật." };
+}

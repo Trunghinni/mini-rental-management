@@ -9,6 +9,7 @@ router.use(requireAuth, requireRole("TENANT"));
 router.get("/contract", tenantPortalController.myContract);
 router.get("/invoices", tenantPortalController.myInvoices);
 router.get("/invoices/:id", tenantPortalController.myInvoiceDetail);
+router.post("/invoices/:id/pay", tenantPortalController.payInvoice);
 router.get("/meter-readings", tenantPortalController.myMeterReadings);
 
 export default router;

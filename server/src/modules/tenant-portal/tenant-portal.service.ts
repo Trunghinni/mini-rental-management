@@ -64,3 +64,28 @@ export async function listMyMeterReadings(userId: string) {
     orderBy: [{ year: "desc" }, { month: "desc" }],
   });
 }
+
+// TODO: tích hợp cổng thanh toán thật khi có thời gian
+export async function payMyInvoice(userId: string, invoiceId: string) {
+  const invoice = await getMyInvoiceById(userId, invoiceId);
+  if (invoice.status === "PAID") {
+    const err: any = new Error("Hóa đơn này đã được thanh toán.");
+    err.status = 400;
+    throw err;
+  }
+  const updated = await prisma.invoice.update({
+    where: { id: invoiceId },
+    data: {
+      status: "PAID",
+      payments: {
+        create: {
+          amount: invoice.totalAmount,
+          method: "SIMULATED",
+          paidAt: new Date(),
+        },
+      },
+    },
+    include: { contract: { include: { room: true, tenant: true } }, meterReading: true, payments: true },
+  });
+  return updated;
+}

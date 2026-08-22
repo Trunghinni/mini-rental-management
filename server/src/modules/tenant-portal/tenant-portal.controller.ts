@@ -53,3 +53,20 @@ export async function myMeterReadings(
     next(err);
   }
 }
+
+export async function payInvoice(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    res.json(
+      await tenantPortalService.payMyInvoice(
+        req.user!.userId,
+        req.params.id as string,
+      ),
+    );
+  } catch (err) {
+    next(err);
+  }
+}

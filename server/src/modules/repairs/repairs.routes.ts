@@ -1,0 +1,12 @@
+import { Router } from "express";
+import { requireAuth } from "../../middleware/requireAuth";
+import { requireRole } from "../../middleware/requireRole";
+import * as controller from "./repairs.controller";
+const router = Router();
+router.use(requireAuth);
+router.get("/my", requireRole("TENANT"), controller.myList);
+router.post("/my", requireRole("TENANT"), controller.myCreate);
+router.get("/", requireRole("OWNER", "STAFF"), controller.list);
+router.get("/:id", requireRole("OWNER", "STAFF"), controller.detail);
+router.put("/:id", requireRole("OWNER", "STAFF"), controller.update);
+export default router;
