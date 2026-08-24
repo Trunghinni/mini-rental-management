@@ -9,9 +9,18 @@ export const getMyInvoices = () =>
 export const getMyInvoice = (id: string) =>
   api.get(`/tenant-portal/invoices/${id}`).then((r) => r.data);
 
-// TODO: tích hợp cổng thanh toán thật khi có thời gian (simulated)
-export const payMyInvoice = (id: string) =>
-  api.post(`/tenant-portal/invoices/${id}/pay`).then((r) => r.data);
+/**
+ * Phase 7: Tenant gửi xác nhận đã chuyển khoản.
+ * Tạo Payment PENDING — không tự đổi Invoice sang PAID.
+ * Owner sẽ duyệt sau.
+ */
+export const requestPaymentConfirmation = (
+  id: string,
+  data: { proofNote?: string },
+) =>
+  api
+    .post(`/tenant-portal/invoices/${id}/pay`, data)
+    .then((r) => r.data);
 
 // VNPay thật — redirect browser sang cổng thanh toán
 export const createVnpayUrl = (invoiceId: string) =>
@@ -29,4 +38,5 @@ export const createMyRepair = (data: {
   category: string;
   description?: string;
   priority?: string;
+  imageUrl?: string;
 }) => api.post("/repairs/my", data).then((r) => r.data);

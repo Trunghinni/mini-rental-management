@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
+import { toast } from "sonner";
+import {
+  User,
+  Lock,
+  Calendar,
+  Shield,
+  Save,
+  KeyRound,
+} from "lucide-react";
+import Skeleton from "../../components/ui/Skeleton";
 
 type ProfileData = {
   id: string;
@@ -25,8 +35,6 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [success, setSuccess] = useState("");
-  const [error, setError] = useState("");
 
   // Profile form
   const [fullName, setFullName] = useState("");
@@ -38,6 +46,7 @@ export default function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   useEffect(() => {
+    setLoading(true);
     api
       .get<ProfileData>("/auth/me")
       .then((r) => {
@@ -45,28 +54,25 @@ export default function ProfilePage() {
         setFullName(r.data.fullName);
         setPhone(r.data.phone ?? "");
       })
-      .catch(() => setError("Không thể tải thông tin tài khoản."))
+      .catch(() => toast.error("Không thể tải thông tin tài khoản."))
       .finally(() => setLoading(false));
   }, []);
 
   async function handleProfileSave(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
-    setSuccess("");
     setSaving(true);
     try {
       const res = await api.put<ProfileData>("/auth/me", { fullName, phone });
       setProfile(res.data);
-      // Sync AuthContext + localStorage
       if (user) {
         login(localStorage.getItem("token") ?? "", {
           ...user,
           fullName: res.data.fullName,
         });
       }
-      setSuccess("Đã cập nhật thông tin thành công!");
+      toast.success("Đã cập nhật thông tin cá nhân thành công!");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Cập nhật thất bại.");
+      toast.error(err.response?.data?.message || "Cập nhật thông tin thất bại.");
     } finally {
       setSaving(false);
     }
@@ -74,222 +80,264 @@ export default function ProfilePage() {
 
   async function handlePasswordChange(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
-    setSuccess("");
     if (newPassword !== confirmPassword) {
-      setError("Mật khẩu mới không khớp.");
+      toast.error("Mật khẩu mới và xác nhận mật khẩu không khớp.");
       return;
     }
     if (newPassword.length < 6) {
-      setError("Mật khẩu mới phải có ít nhất 6 ký tự.");
+      toast.error("Mật khẩu mới phải có ít nhất 6 ký tự.");
       return;
     }
     setSaving(true);
     try {
-      await api.post("/auth/me/change-password", { currentPassword, newPassword });
-      setSuccess("Mật khẩu đã được thay đổi thành công!");
+      await api.post("/auth/me/change-password", {
+        currentPassword,
+        newPassword,
+      });
+      toast.success("Đổi mật khẩu thành công!");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Đổi mật khẩu thất bại.");
+      toast.error(err.response?.data?.message || "Đổi mật khẩu thất bại.");
     } finally {
       setSaving(false);
     }
   }
 
-  const tabs: { key: Tab; label: string; icon: string }[] = [
-    { key: "profile", label: "Thông tin", icon: "👤" },
-    { key: "password", label: "Bảo mật", icon: "🔒" },
-  ];
+  const initials = profile?.fullName
+    ? profile.fullName.slice(0, 1).toUpperCase()
+    : user?.fullName?.slice(0, 1).toUpperCase() ?? "?";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 max-w-4xl">
+      {/* Page Title */}
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Tài khoản của tôi</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Xem và cập nhật thông tin cá nhân.
+          Xem và cập nhật thông tin cá nhân hoặc thay đổi mật khẩu bảo mật.
         </p>
       </div>
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400">
-          Đang tải...
+        <div className="space-y-4">
+          <Skeleton className="h-32 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          {/* Avatar banner */}
-          <div className="bg-gradient-to-r from-teal-600 to-teal-700 px-6 pt-8 pb-14 relative">
-            <div className="flex items-center gap-4">
-              <div className="grid h-16 w-16 place-items-center rounded-full bg-white/20 text-2xl font-bold text-white ring-4 ring-white/30">
-                {profile?.fullName.slice(0, 1).toUpperCase()}
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          {/* Profile Header Banner */}
+          <div className="bg-gradient-to-r from-teal-700 via-teal-800 to-slate-900 p-6 md:p-8 text-white">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left">
+              {/* Avatar */}
+              <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-white/20 text-3xl font-extrabold text-white shadow-inner ring-4 ring-white/20">
+                {initials}
               </div>
-              <div>
-                <h2 className="text-xl font-bold text-white">{profile?.fullName}</h2>
-                <span className="mt-1 inline-block rounded-full bg-white/20 px-3 py-0.5 text-xs font-medium text-white">
-                  {roleLabels[profile?.role ?? ""] ?? profile?.role}
-                </span>
+
+              {/* Info */}
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                  <h2 className="text-2xl font-bold tracking-tight">
+                    {profile?.fullName}
+                  </h2>
+                  <span className="inline-flex items-center rounded-full bg-white/20 backdrop-blur-md px-3 py-0.5 text-xs font-semibold text-teal-100">
+                    {roleLabels[profile?.role ?? ""] ?? profile?.role}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-teal-100/80 font-medium">
+                  {profile?.email} {profile?.phone ? `· ${profile.phone}` : ""}
+                </p>
+                <div className="flex items-center justify-center sm:justify-start gap-1 text-[11px] text-teal-200/70 pt-1">
+                  <Calendar size={13} />
+                  <span>
+                    Tham gia ngày{" "}
+                    {profile?.createdAt
+                      ? new Date(profile.createdAt).toLocaleDateString("vi-VN")
+                      : "—"}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Tabs */}
-          <div className="-mt-6 mx-6 mb-0">
-            <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm w-fit">
-              {tabs.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => { setTab(t.key); setError(""); setSuccess(""); }}
-                  className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                    tab === t.key
-                      ? "bg-teal-700 text-white"
-                      : "text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <span>{t.icon}</span> {t.label}
-                </button>
-              ))}
-            </div>
+          {/* Navigation Tabs Bar - Clean & Non-overlapping */}
+          <div className="border-b border-slate-200 bg-slate-50/70 px-6 pt-3 flex gap-2">
+            <button
+              onClick={() => setTab("profile")}
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
+                tab === "profile"
+                  ? "border-teal-700 text-teal-700 bg-white rounded-t-xl shadow-xs"
+                  : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/70 rounded-t-xl"
+              }`}
+            >
+              <User size={16} />
+              <span>Thông tin cá nhân</span>
+            </button>
+
+            <button
+              onClick={() => setTab("password")}
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
+                tab === "password"
+                  ? "border-teal-700 text-teal-700 bg-white rounded-t-xl shadow-xs"
+                  : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/70 rounded-t-xl"
+              }`}
+            >
+              <Lock size={16} />
+              <span>Đổi mật khẩu</span>
+            </button>
           </div>
 
-          <div className="p-6 pt-5">
-            {error && (
-              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
-                {error}
-              </div>
-            )}
-            {success && (
-              <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
-                ✓ {success}
-              </div>
-            )}
-
+          {/* Form Content Area */}
+          <div className="p-6 md:p-8">
             {tab === "profile" && (
-              <form onSubmit={handleProfileSave} className="space-y-5 max-w-lg">
-                <fieldset className="space-y-4 rounded-xl border border-slate-100 p-4">
-                  <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Thông tin cá nhân
-                  </legend>
+              <form onSubmit={handleProfileSave} className="space-y-6 max-w-xl">
+                <div className="rounded-xl border border-slate-200 p-5 space-y-4 bg-slate-50/30">
+                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-slate-800 font-bold text-sm">
+                    <User size={16} className="text-teal-700" />
+                    <span>Thông tin cơ bản</span>
+                  </div>
+
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">
-                      Họ và tên
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      Họ và tên *
                     </label>
                     <input
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      placeholder="Nhập họ và tên đầy đủ"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                     />
                   </div>
+
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">
-                      Email
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      Địa chỉ Email
                     </label>
-                    <input
-                      disabled
-                      value={profile?.email ?? ""}
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-400 cursor-not-allowed"
-                    />
-                    <p className="mt-1 text-xs text-slate-400">Email không thể thay đổi.</p>
+                    <div className="relative">
+                      <input
+                        disabled
+                        value={profile?.email ?? ""}
+                        className="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-500 cursor-not-allowed"
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Email là tài khoản đăng nhập cố định, không thể thay đổi.
+                    </p>
                   </div>
+
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">
-                      Số điện thoại
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      Số điện thoại liên hệ
                     </label>
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      placeholder="VD: 0912345678"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                     />
                   </div>
-                </fieldset>
+                </div>
 
-                <fieldset className="space-y-3 rounded-xl border border-slate-100 p-4">
-                  <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Thông tin tài khoản
-                  </legend>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div className="rounded-lg bg-slate-50 p-3">
-                      <span className="block text-xs text-slate-400">Vai trò</span>
-                      <span className="mt-0.5 font-medium text-teal-700">
+                {/* Account Details Box */}
+                <div className="rounded-xl border border-slate-200 p-5 space-y-3 bg-slate-50/30">
+                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-slate-800 font-bold text-sm">
+                    <Shield size={16} className="text-teal-700" />
+                    <span>Chi tiết tài khoản</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 text-xs">
+                    <div className="rounded-xl bg-white p-3.5 border border-slate-100 shadow-2xs">
+                      <span className="text-slate-400 block font-medium">Vai trò hệ thống</span>
+                      <span className="font-bold text-teal-700 text-sm mt-0.5 block">
                         {roleLabels[profile?.role ?? ""] ?? profile?.role}
                       </span>
                     </div>
-                    <div className="rounded-lg bg-slate-50 p-3">
-                      <span className="block text-xs text-slate-400">Ngày tạo</span>
-                      <span className="mt-0.5 font-medium text-slate-700">
+                    <div className="rounded-xl bg-white p-3.5 border border-slate-100 shadow-2xs">
+                      <span className="text-slate-400 block font-medium">Ngày kích hoạt</span>
+                      <span className="font-bold text-slate-800 text-sm mt-0.5 block">
                         {profile?.createdAt
                           ? new Date(profile.createdAt).toLocaleDateString("vi-VN")
                           : "—"}
                       </span>
                     </div>
                   </div>
-                </fieldset>
+                </div>
 
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60"
-                >
-                  {saving ? "Đang lưu..." : "Lưu thay đổi"}
-                </button>
+                <div className="flex justify-start pt-2">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60 transition-colors active:scale-[0.99]"
+                  >
+                    <Save size={16} />
+                    <span>{saving ? "Đang lưu..." : "Lưu thay đổi"}</span>
+                  </button>
+                </div>
               </form>
             )}
 
             {tab === "password" && (
-              <form onSubmit={handlePasswordChange} className="space-y-4 max-w-md">
-                <fieldset className="space-y-4 rounded-xl border border-slate-100 p-4">
-                  <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Đổi mật khẩu
-                  </legend>
+              <form onSubmit={handlePasswordChange} className="space-y-5 max-w-lg">
+                <div className="rounded-xl border border-slate-200 p-5 space-y-4 bg-slate-50/30">
+                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-slate-800 font-bold text-sm">
+                    <KeyRound size={16} className="text-teal-700" />
+                    <span>Thay đổi mật khẩu đăng nhập</span>
+                  </div>
+
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">
-                      Mật khẩu hiện tại
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      Mật khẩu hiện tại *
                     </label>
                     <input
                       required
                       type="password"
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                      placeholder="Nhập mật khẩu hiện tại"
+                      placeholder="Nhập mật khẩu hiện tại của bạn"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                     />
                   </div>
+
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">
-                      Mật khẩu mới
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      Mật khẩu mới *
                     </label>
                     <input
                       required
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                       placeholder="Tối thiểu 6 ký tự"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                     />
                   </div>
+
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">
-                      Xác nhận mật khẩu mới
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      Xác nhận mật khẩu mới *
                     </label>
                     <input
                       required
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                      placeholder="Nhập lại mật khẩu mới"
+                      placeholder="Nhập lại chính xác mật khẩu mới"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                     />
                   </div>
-                </fieldset>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60"
-                >
-                  {saving ? "Đang đổi..." : "Đổi mật khẩu"}
-                </button>
+                </div>
+
+                <div className="flex justify-start pt-2">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60 transition-colors active:scale-[0.99]"
+                  >
+                    <KeyRound size={16} />
+                    <span>{saving ? "Đang đổi..." : "Cập nhật mật khẩu"}</span>
+                  </button>
+                </div>
               </form>
             )}
           </div>

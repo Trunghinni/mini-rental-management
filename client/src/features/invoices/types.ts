@@ -1,3 +1,12 @@
+export interface Payment {
+  id: string;
+  amount: number;
+  method: string;
+  status: string;
+  transactionCode?: string | null;
+  paidAt: string;
+}
+
 export interface Invoice {
   id: string;
   month: number;
@@ -16,5 +25,5 @@ export interface Invoice {
     waterOld: number;
     waterNew: number;
   } | null;
-  payments: { id: string; amount: number; method: string; paidAt: string }[];
+  payments: Payment[];
 }

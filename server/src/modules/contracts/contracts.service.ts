@@ -77,6 +77,25 @@ export async function createContract(input: CreateContractInput) {
 
   // Tạo hợp đồng và cập nhật trạng thái phòng trong 1 transaction
   return prisma.$transaction(async (tx) => {
+    // Kiểm tra nếu Tenant chưa có userId thì tìm và gán userId từ User
+    const tenant = await tx.tenant.findUnique({ where: { id: input.tenantId } });
+    if (tenant && !tenant.userId) {
+      const user = await tx.user.findFirst({
+        where: {
+          OR: [
+            { phone: tenant.phone },
+            ...(tenant.email ? [{ email: tenant.email }] : []),
+          ],
+        },
+      });
+      if (user) {
+        await tx.tenant.update({
+          where: { id: tenant.id },
+          data: { userId: user.id },
+        });
+      }
+    }
+
     const contract = await tx.contract.create({
       data: {
         roomId: input.roomId,

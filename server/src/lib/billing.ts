@@ -20,10 +20,14 @@ export interface BillingBreakdown {
 /**
  * Tính phí điện nước từ chỉ số đồng hồ
  * Công thức:
- *   electricityFee = (electricityNew - electricityOld) * ELECTRICITY_PRICE_PER_KWH
- *   waterFee = (waterNew - waterOld) * WATER_PRICE_PER_M3
+ *   electricityFee = (electricityNew - electricityOld) * electricityPrice
+ *   waterFee = (waterNew - waterOld) * waterPrice
  */
-export function calculateBilling(meter: MeterData): BillingBreakdown {
+export function calculateBilling(
+  meter: MeterData,
+  electricityPrice: number = ELECTRICITY_PRICE_PER_KWH,
+  waterPrice: number = WATER_PRICE_PER_M3,
+): BillingBreakdown {
   const electricityUsage = Math.max(
     0,
     meter.electricityNew - meter.electricityOld,
@@ -32,9 +36,11 @@ export function calculateBilling(meter: MeterData): BillingBreakdown {
 
   // Làm tròn về số nguyên (đồng)
   const electricityFee = Math.round(
-    electricityUsage * ELECTRICITY_PRICE_PER_KWH,
+    electricityUsage * (electricityPrice > 0 ? electricityPrice : ELECTRICITY_PRICE_PER_KWH),
   );
-  const waterFee = Math.round(waterUsage * WATER_PRICE_PER_M3);
+  const waterFee = Math.round(
+    waterUsage * (waterPrice > 0 ? waterPrice : WATER_PRICE_PER_M3),
+  );
 
   return {
     electricityUsage,

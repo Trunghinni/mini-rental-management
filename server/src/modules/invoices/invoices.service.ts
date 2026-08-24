@@ -1,5 +1,6 @@
 import { prisma } from "../../lib/prisma";
 import { calculateBilling, calculateTotalAmount } from "../../lib/billing";
+import { getSetting } from "../settings/settings.service";
 import type {
   BulkCreateInvoiceInput,
   CreateInvoiceInput,
@@ -114,6 +115,12 @@ export async function bulkCreateInvoices(
   // Tính ngày đến hạn trong tháng kế tiếp
   const dueDate = new Date(year, month, dueDay); // month là tháng sau (0-indexed)
 
+  // Đọc đơn giá điện nước từ Settings (fallback về hằng số nếu chưa thiết lập)
+  const electricitySetting = await getSetting("electricity_price_per_kwh");
+  const waterSetting = await getSetting("water_price_per_m3");
+  const electricityPrice = electricitySetting ? Number(electricitySetting) : undefined;
+  const waterPrice = waterSetting ? Number(waterSetting) : undefined;
+
   for (const contract of activeContracts) {
     const roomInfo = {
       contractId: contract.id,
@@ -145,13 +152,17 @@ export async function bulkCreateInvoices(
       continue;
     }
 
-    // Tính tiền
-    const billing = calculateBilling({
-      electricityOld: Number(meterReading.electricityOld),
-      electricityNew: Number(meterReading.electricityNew),
-      waterOld: Number(meterReading.waterOld),
-      waterNew: Number(meterReading.waterNew),
-    });
+    // Tính tiền theo đơn giá từ Settings
+    const billing = calculateBilling(
+      {
+        electricityOld: Number(meterReading.electricityOld),
+        electricityNew: Number(meterReading.electricityNew),
+        waterOld: Number(meterReading.waterOld),
+        waterNew: Number(meterReading.waterNew),
+      },
+      electricityPrice,
+      waterPrice,
+    );
 
     const roomFee = Number(contract.monthlyRent);
     const totalAmount = calculateTotalAmount(
@@ -181,6 +192,51 @@ export async function bulkCreateInvoices(
   }
 
   return result;
+}
+
+/**
+ * Phase 7: Owner xác nhận thanh toán cho Tenant.
+ * Tìm Payment PENDING của invoice → update sang SUCCESS + Invoice sang PAID trong 1 transaction.
+ */
+export async function confirmPayment(invoiceId: string) {
+  const invoice = await prisma.invoice.findUniqueOrThrow({
+    where: { id: invoiceId },
+    include: { payments: true },
+  });
+
+  if (invoice.status === "PAID") {
+    const err: any = new Error("Hóa đơn này đã được thanh toán rồi.");
+    err.status = 409;
+    throw err;
+  }
+
+  const pendingPayment = invoice.payments.find((p) => p.status === "PENDING");
+  if (!pendingPayment) {
+    const err: any = new Error(
+      "Không tìm thấy yêu cầu thanh toán đang chờ duyệt cho hóa đơn này.",
+    );
+    err.status = 404;
+    throw err;
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const payment = await tx.payment.update({
+      where: { id: pendingPayment.id },
+      data: { status: "SUCCESS", paidAt: new Date() },
+    });
+
+    const updatedInvoice = await tx.invoice.update({
+      where: { id: invoiceId },
+      data: { status: "PAID" },
+      include: {
+        contract: { include: { tenant: true, room: true } },
+        meterReading: true,
+        payments: true,
+      },
+    });
+
+    return { invoice: updatedInvoice, payment };
+  });
 }
 
 export async function markInvoiceAsPaid(

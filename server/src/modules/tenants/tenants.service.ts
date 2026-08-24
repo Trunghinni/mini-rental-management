@@ -22,6 +22,7 @@ export function listTenants(search?: string) {
     orderBy: { createdAt: "desc" },
   });
 }
+
 export function getTenantById(id: string) {
   return prisma.tenant.findUniqueOrThrow({
     where: { id },
@@ -30,14 +31,62 @@ export function getTenantById(id: string) {
     },
   });
 }
+
 function normalizeOptionalFields<T extends Record<string, unknown>>(input: T) {
   return Object.fromEntries(
     Object.entries(input).map(([k, v]) => [k, v === "" ? null : v]),
   ) as T;
 }
-export const createTenant = (input: CreateTenantInput) =>
-  prisma.tenant.create({ data: normalizeOptionalFields(input) });
-export const updateTenant = (id: string, input: UpdateTenantInput) =>
-  prisma.tenant.update({ where: { id }, data: normalizeOptionalFields(input) });
+
+export async function createTenant(input: CreateTenantInput) {
+  const normalized = normalizeOptionalFields(input);
+  // Tự động tìm User có cùng SĐT hoặc Email để liên kết userId ngay khi chủ trọ tạo
+  let userId: string | undefined = undefined;
+  if (normalized.phone) {
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { phone: normalized.phone },
+          ...(normalized.email ? [{ email: normalized.email }] : []),
+        ],
+      },
+    });
+    if (user) userId = user.id;
+  }
+
+  return prisma.tenant.create({
+    data: {
+      ...normalized,
+      ...(userId ? { userId } : {}),
+    },
+  });
+}
+
+export async function updateTenant(id: string, input: UpdateTenantInput) {
+  const normalized = normalizeOptionalFields(input);
+  // Nếu chưa có userId, kiểm tra để liên kết
+  const current = await prisma.tenant.findUnique({ where: { id } });
+  let userId = current?.userId ?? undefined;
+  if (!userId && normalized.phone) {
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { phone: normalized.phone },
+          ...(normalized.email ? [{ email: normalized.email }] : []),
+        ],
+      },
+    });
+    if (user) userId = user.id;
+  }
+
+  return prisma.tenant.update({
+    where: { id },
+    data: {
+      ...normalized,
+      ...(userId ? { userId } : {}),
+    },
+  });
+}
+
 export const deleteTenant = (id: string) =>
   prisma.tenant.delete({ where: { id } });

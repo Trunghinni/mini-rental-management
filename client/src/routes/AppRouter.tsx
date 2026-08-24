@@ -7,6 +7,7 @@ import TenantLayout from "../components/layout/TenantLayout";
 // Auth
 import LoginPage from "../features/auth/LoginPage";
 import RegisterPage from "../features/auth/RegisterPage";
+import ForgotPasswordPage from "../features/auth/ForgotPasswordPage";
 
 // Profile (shared)
 import ProfilePage from "../features/profile/ProfilePage";
@@ -30,6 +31,7 @@ import RepairsListPage from "../features/repairs/RepairsListPage";
 import NotificationsPage from "../features/notifications/NotificationsPage";
 import PaymentResultPage from "../features/payments/PaymentResultPage";
 import VnpayReturnPage from "../features/payments/VnpayReturnPage";
+import SettingsPage from "../features/settings/SettingsPage";
 
 // Tenant portal pages
 import TenantHomePage from "../features/tenant/TenantHomePage";
@@ -58,6 +60,7 @@ export default function AppRouter() {
         {/* Public */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
         {/* Tenant Portal */}
         <Route
@@ -107,6 +110,7 @@ export default function AppRouter() {
           <Route path="payments/vnpay-return" element={<VnpayReturnPage />} />
           <Route path="repairs" element={<RepairsListPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
 

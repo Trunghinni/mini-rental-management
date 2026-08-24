@@ -1,7 +1,10 @@
-const statusMap = {
-  VACANT: { label: "Trống", cls: "bg-emerald-100 text-emerald-700" },
-  OCCUPIED: { label: "Đang thuê", cls: "bg-blue-100 text-blue-700" },
-  REPAIR: { label: "Đang sửa chữa", cls: "bg-amber-100 text-amber-700" },
+import StatusBadge from "../../components/ui/StatusBadge";
+import type { BadgeVariant } from "../../components/ui/StatusBadge";
+
+const statusMap: Record<string, { label: string; variant: BadgeVariant }> = {
+  VACANT: { label: "Trống", variant: "success" },
+  OCCUPIED: { label: "Đang thuê", variant: "info" },
+  REPAIR: { label: "Đang sửa chữa", variant: "warning" },
 };
 
 export default function RoomStatusBadge({
@@ -9,10 +12,6 @@ export default function RoomStatusBadge({
 }: {
   status: keyof typeof statusMap;
 }) {
-  const s = statusMap[status];
-  return (
-    <span className={`text-xs px-2 py-1 rounded-full font-medium ${s.cls}`}>
-      {s.label}
-    </span>
-  );
+  const s = statusMap[status] ?? { label: status, variant: "info" as BadgeVariant };
+  return <StatusBadge variant={s.variant} label={s.label} />;
 }

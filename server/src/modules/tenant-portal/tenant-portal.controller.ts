@@ -54,6 +54,11 @@ export async function myMeterReadings(
   }
 }
 
+/**
+ * Phase 7: Tenant gửi yêu cầu xác nhận đã chuyển khoản.
+ * Body: { proofNote?: string }
+ * Kết quả: Payment PENDING được tạo, Invoice chưa đổi status.
+ */
 export async function payInvoice(
   req: Request,
   res: Response,
@@ -61,9 +66,10 @@ export async function payInvoice(
 ) {
   try {
     res.json(
-      await tenantPortalService.payMyInvoice(
+      await tenantPortalService.requestPaymentConfirmation(
         req.user!.userId,
         req.params.id as string,
+        req.body?.proofNote,
       ),
     );
   } catch (err) {

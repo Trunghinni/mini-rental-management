@@ -1,17 +1,17 @@
-const map = {
-  UNPAID: { label: "Chưa thanh toán", cls: "bg-amber-100 text-amber-700" },
-  PAID: { label: "Đã thanh toán", cls: "bg-emerald-100 text-emerald-700" },
-  OVERDUE: { label: "Quá hạn", cls: "bg-red-100 text-red-700" },
+import StatusBadge from "../../components/ui/StatusBadge";
+import type { BadgeVariant } from "../../components/ui/StatusBadge";
+
+const map: Record<string, { label: string; variant: BadgeVariant }> = {
+  UNPAID: { label: "Chưa thanh toán", variant: "warning" },
+  PAID: { label: "Đã thanh toán", variant: "success" },
+  OVERDUE: { label: "Quá hạn", variant: "danger" },
 };
+
 export default function InvoiceStatusBadge({
   status,
 }: {
-  status: keyof typeof map;
+  status: string;
 }) {
-  const s = map[status];
-  return (
-    <span className={`text-xs px-2 py-1 rounded-full font-medium ${s.cls}`}>
-      {s.label}
-    </span>
-  );
+  const s = map[status] ?? { label: status, variant: "info" as BadgeVariant };
+  return <StatusBadge variant={s.variant} label={s.label} />;
 }

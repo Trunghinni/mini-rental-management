@@ -6,6 +6,7 @@ import {
 } from "./invoices.schema";
 import * as invoicesService from "./invoices.service";
 
+
 export async function list(req: Request, res: Response, next: NextFunction) {
   try {
     res.json(
@@ -70,6 +71,23 @@ export async function markAsPaid(
         req.params.id as string,
         markAsPaidSchema.parse(req.body),
       ),
+    );
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Phase 7: Owner duyệt xác nhận thanh toán từ Tenant
+ */
+export async function confirmPayment(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    res.json(
+      await invoicesService.confirmPayment(req.params.id as string),
     );
   } catch (err) {
     next(err);
