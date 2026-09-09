@@ -25,18 +25,18 @@ function TenantSidebar({ onClose }: { onClose?: () => void }) {
   const { user, logout } = useAuth();
 
   return (
-    <div className="flex h-full w-64 flex-col border-r border-slate-200 bg-white">
+    <div className="flex h-full w-64 flex-col border-r border-[#4A3528] bg-[#3B2A20] text-[#F2E9DD]">
       {/* Brand Header */}
-      <div className="border-b border-slate-100 px-5 py-5">
-        <div className="flex items-center gap-2.5 font-bold text-teal-700">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-teal-700 text-sm font-extrabold text-white shadow-sm">
+      <div className="border-b border-[#4A3528] px-5 py-5">
+        <div className="flex items-center gap-2.5 font-bold">
+          <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#7C4A2D] text-sm font-extrabold text-[#FFFDF9] shadow-sm border border-[#965A37]">
             B
           </span>
-          <span className="text-base font-extrabold text-teal-800 tracking-tight">
+          <span className="text-base font-extrabold text-[#F2E9DD] tracking-tight">
             BoardingSaaS
           </span>
         </div>
-        <p className="mt-1 text-xs font-medium text-slate-400">
+        <p className="mt-1 text-xs font-medium text-[#A89A8A]">
           Cổng thông tin người thuê
         </p>
       </div>
@@ -54,8 +54,8 @@ function TenantSidebar({ onClose }: { onClose?: () => void }) {
               className={({ isActive }) =>
                 `mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-teal-50 font-bold text-teal-700 shadow-sm"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                    ? "bg-[#7C4A2D] font-bold text-white shadow-sm border-l-4 border-[#B08D57]"
+                    : "text-[#D6C7B7] hover:bg-[#4A3528] hover:text-[#FFFDF9]"
                 }`
               }
             >
@@ -67,12 +67,12 @@ function TenantSidebar({ onClose }: { onClose?: () => void }) {
       </nav>
 
       {/* Footer User Info & Logout */}
-      <div className="border-t border-slate-100 px-5 py-4">
-        <p className="text-xs font-bold text-slate-800 truncate">{user?.fullName}</p>
-        <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+      <div className="border-t border-[#4A3528] px-5 py-4">
+        <p className="text-xs font-bold text-[#F2E9DD] truncate">{user?.fullName}</p>
+        <p className="text-xs text-[#A89A8A] truncate">{user?.email}</p>
         <button
           onClick={logout}
-          className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-700 transition-colors"
+          className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-rose-300 hover:text-rose-200 transition-colors"
         >
           <LogOut size={14} />
           <span>Đăng xuất</span>
@@ -88,7 +88,7 @@ export default function TenantLayout() {
   const initials = user?.fullName?.slice(0, 1)?.toUpperCase() ?? "?";
 
   return (
-    <div className="flex min-h-screen bg-[#f7f8fc] pb-16 lg:pb-0">
+    <div className="flex min-h-screen bg-[#FAF6F0] pb-16 lg:pb-0">
       {/* Desktop Left Sidebar (Giống Chủ trọ) */}
       <aside className="hidden lg:flex lg:flex-col lg:flex-shrink-0">
         <TenantSidebar />
@@ -110,10 +110,10 @@ export default function TenantLayout() {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 md:px-7 shadow-sm">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E8DFD3] bg-[#FFFDF9] px-4 md:px-7 shadow-xs">
           {/* Mobile hamburger menu */}
           <button
-            className="grid h-9 w-9 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-xl text-[#2B211A] hover:bg-[#FAF6F0] lg:hidden"
             onClick={() => setSidebarOpen(true)}
             aria-label="Mở menu"
           >
@@ -121,25 +121,25 @@ export default function TenantLayout() {
           </button>
 
           {/* Brand on Mobile */}
-          <div className="font-bold text-teal-700 lg:hidden flex items-center gap-1.5">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-teal-700 text-xs font-bold text-white">
+          <div className="font-bold text-[#7C4A2D] lg:hidden flex items-center gap-1.5">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#7C4A2D] text-xs font-bold text-white">
               B
             </span>
-            <span>BoardingSaaS</span>
+            <span className="text-[#2B211A]">BoardingSaaS</span>
           </div>
 
           {/* Desktop Subtitle */}
-          <div className="hidden lg:block text-xs font-medium text-slate-400">
-            Xin chào, <span className="font-semibold text-slate-700">{user?.fullName}</span>
+          <div className="hidden lg:block text-xs font-medium text-[#8A7A68]">
+            Xin chào, <span className="font-semibold text-[#2B211A]">{user?.fullName}</span>
           </div>
 
           {/* Avatar Profile Link */}
           <NavLink
             to="/tenant/profile"
-            className="flex items-center gap-2.5 text-sm font-semibold text-slate-700 hover:text-teal-700 transition-colors"
+            className="flex items-center gap-2.5 text-sm font-semibold text-[#2B211A] hover:text-[#7C4A2D] transition-colors"
           >
             <span className="hidden sm:inline">{user?.fullName}</span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-teal-100 text-xs font-bold text-teal-700 border border-teal-200">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#7C4A2D] text-xs font-bold text-white border border-[#B08D57]">
               {initials}
             </span>
           </NavLink>
@@ -152,7 +152,7 @@ export default function TenantLayout() {
       </div>
 
       {/* Fixed Mobile Bottom Bar (Chỉ hiện trên mobile lg:hidden) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 flex h-16 border-t border-slate-200 bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(0,0,0,0.04)] lg:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 flex h-16 border-t border-[#E8DFD3] bg-[#FFFDF9]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(0,0,0,0.04)] lg:hidden">
         {tenantMenu.map((item) => {
           const Icon = item.icon;
           return (
@@ -163,19 +163,19 @@ export default function TenantLayout() {
               className={({ isActive }) =>
                 `relative flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors ${
                   isActive
-                    ? "text-teal-700"
-                    : "text-slate-400 hover:text-slate-600"
+                    ? "text-[#7C4A2D]"
+                    : "text-[#8A7A68] hover:text-[#2B211A]"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-7 rounded-full bg-teal-600 shadow-sm" />
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-7 rounded-full bg-[#7C4A2D] shadow-sm" />
                   )}
                   <span
                     className={`transition-transform duration-200 ${
-                      isActive ? "scale-110 text-teal-700" : ""
+                      isActive ? "scale-110 text-[#7C4A2D]" : ""
                     }`}
                   >
                     <Icon size={19} />

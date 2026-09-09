@@ -46,7 +46,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex bg-white font-[Inter]">
+    <div className="min-h-screen flex bg-[#FAF6F0] font-[Inter]">
       {/* Left Visual Hero Banner with High-Resolution Architecture Photo */}
       <div className="hidden lg:relative lg:flex lg:w-1/2 overflow-hidden bg-slate-900">
         <img
@@ -54,14 +54,14 @@ export default function LoginPage() {
           alt="Không gian phòng trọ cao cấp"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-75 scale-105 transition-transform duration-1000 hover:scale-100"
         />
-        {/* Dark Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/60 to-teal-950/40" />
+        {/* Dark Warm Wood Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1F1510] via-[#2D1C15]/80 to-[#7C4A2D]/40" />
 
         {/* Content over image */}
         <div className="relative z-10 flex h-full w-full flex-col justify-between p-12 text-white">
           {/* Top Brand */}
           <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-teal-600 font-extrabold text-white text-lg shadow-lg">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#7C4A2D] font-extrabold text-white text-lg shadow-lg border border-[#965A37]">
               B
             </span>
             <span className="text-xl font-extrabold tracking-tight text-white">
@@ -71,8 +71,8 @@ export default function LoginPage() {
 
           {/* Bottom Card / Tagline */}
           <div className="space-y-6 max-w-lg">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-1.5 text-xs font-semibold text-teal-200">
-              <ShieldCheck size={15} />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-1.5 text-xs font-semibold text-[#F2E9DD]">
+              <ShieldCheck size={15} className="text-[#B08D57]" />
               <span>Nền tảng Quản lý Nhà trọ Thông minh #1</span>
             </div>
 
@@ -80,18 +80,18 @@ export default function LoginPage() {
               Vận hành nhà trọ thông minh, quản lý tài chính chuẩn xác
             </h2>
 
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-[#D6C7B7] leading-relaxed">
               Tự động hóa tính toán chỉ số điện nước, quản lý hợp đồng thuê, đối soát thanh toán và tương tác với khách thuê chuyên nghiệp.
             </p>
 
             {/* Feature Bullets in Glass Box */}
             <div className="grid grid-cols-2 gap-3 pt-2">
               <div className="flex items-center gap-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 p-3 text-xs text-slate-200">
-                <CheckCircle2 size={16} className="text-teal-400 shrink-0" />
+                <CheckCircle2 size={16} className="text-[#B08D57] shrink-0" />
                 <span>Thanh toán VietQR & VNPay</span>
               </div>
               <div className="flex items-center gap-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 p-3 text-xs text-slate-200">
-                <CheckCircle2 size={16} className="text-teal-400 shrink-0" />
+                <CheckCircle2 size={16} className="text-[#B08D57] shrink-0" />
                 <span>Báo cáo doanh thu trực quan</span>
               </div>
             </div>
@@ -100,23 +100,23 @@ export default function LoginPage() {
       </div>
 
       {/* Right Form Container */}
-      <div className="flex flex-1 items-center justify-center p-6 sm:p-12 lg:w-1/2">
+      <div className="flex flex-1 items-center justify-center p-6 sm:p-12 lg:w-1/2 bg-[#FFFDF9]">
         <div className="w-full max-w-md space-y-7">
           {/* Mobile Brand */}
           <div className="flex items-center gap-2.5 lg:hidden mb-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-700 font-extrabold text-white text-base shadow-sm">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#7C4A2D] font-extrabold text-white text-base shadow-sm">
               B
             </span>
-            <span className="text-lg font-extrabold text-teal-800">
+            <span className="text-lg font-extrabold text-[#2B211A]">
               BoardingSaaS
             </span>
           </div>
 
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#2B211A]">
               Đăng nhập tài khoản
             </h1>
-            <p className="mt-1.5 text-sm text-slate-500">
+            <p className="mt-1.5 text-sm text-[#8A7A68]">
               Nhập email hoặc số điện thoại để tiếp tục vào hệ thống.
             </p>
           </div>
@@ -129,16 +129,16 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-[#2B211A]">
                 Email hoặc Số điện thoại
               </label>
               <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8A7A68]">
                   <Mail size={17} />
                 </div>
                 <input
                   required
-                  className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm font-medium text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  className="w-full rounded-xl border border-[#E8DFD3] bg-[#FAF6F0] py-2.5 pl-10 pr-3.5 text-sm font-medium text-[#2B211A] placeholder-[#8A7A68] focus:border-[#7C4A2D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C4A2D]/20"
                   value={emailOrPhone}
                   onChange={(e) => setEmailOrPhone(e.target.value)}
                   placeholder="name@example.com hoặc 0912345678"
@@ -147,24 +147,24 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-[#2B211A]">
                 Mật khẩu
               </label>
               <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8A7A68]">
                   <Lock size={17} />
                 </div>
                 <input
                   required
                   type={showPassword ? "text" : "password"}
-                  className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-11 text-sm font-medium text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  className="w-full rounded-xl border border-[#E8DFD3] bg-[#FAF6F0] py-2.5 pl-10 pr-11 text-sm font-medium text-[#2B211A] placeholder-[#8A7A68] focus:border-[#7C4A2D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C4A2D]/20"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Nhập mật khẩu của bạn"
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#8A7A68] hover:text-[#2B211A]"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label="Toggle password visibility"
                 >
@@ -174,16 +174,16 @@ export default function LoginPage() {
             </div>
 
             <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 text-slate-600 cursor-pointer">
+              <label className="flex items-center gap-2 text-[#8A7A68] cursor-pointer">
                 <input
                   type="checkbox"
-                  className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                  className="rounded border-[#E8DFD3] text-[#7C4A2D] focus:ring-[#7C4A2D]"
                 />
                 <span>Ghi nhớ đăng nhập</span>
               </label>
               <Link
                 to="/forgot-password"
-                className="font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+                className="font-semibold text-[#7C4A2D] hover:text-[#5E3820] hover:underline"
               >
                 Quên mật khẩu?
               </Link>
@@ -192,18 +192,18 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center justify-center gap-2 w-full rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60 transition-colors active:scale-[0.99]"
+              className="flex items-center justify-center gap-2 w-full rounded-xl bg-[#7C4A2D] py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#5E3820] disabled:opacity-60 transition-colors active:scale-[0.99]"
             >
               <span>{loading ? "Đang đăng nhập..." : "Đăng nhập ngay"}</span>
               <ArrowRight size={16} />
             </button>
           </form>
 
-          <div className="text-center text-xs text-slate-500 pt-2 border-t border-slate-100">
+          <div className="text-center text-xs text-[#8A7A68] pt-2 border-t border-[#E8DFD3]">
             Bạn là khách thuê chưa có tài khoản?{" "}
             <Link
               to="/register"
-              className="font-bold text-teal-700 hover:text-teal-800 hover:underline ml-1"
+              className="font-bold text-[#7C4A2D] hover:text-[#5E3820] hover:underline ml-1"
             >
               Đăng ký tài khoản
             </Link>

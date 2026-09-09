@@ -9,4 +9,9 @@ export const createRoom = (data: Partial<Room>) =>
   api.post("/rooms", data).then((r) => r.data);
 export const updateRoom = (id: string, data: Partial<Room>) =>
   api.put(`/rooms/${id}`, data).then((r) => r.data);
+export const uploadRoomImage = (file: File) => {
+  const formData = new FormData();
+  formData.append("image", file);
+  return api.post<{ url: string }>("/rooms/upload-image", formData).then((r) => r.data);
+};
 export const deleteRoom = (id: string) => api.delete(`/rooms/${id}`);

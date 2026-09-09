@@ -6,6 +6,7 @@ export interface Room {
   price: number;
   status: "VACANT" | "OCCUPIED" | "REPAIR";
   amenities: string[];
+  images?: string[];
   description?: string;
   contracts?: {
     id: string;

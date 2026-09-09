@@ -56,3 +56,5 @@ temp/
 *.db-journal
 # Prisma generated client
 server/src/generated/
+server/uploads/*
+!server/uploads/**/.gitkeep

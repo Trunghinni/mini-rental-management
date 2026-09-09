@@ -92,8 +92,8 @@ export default function DashboardPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Tổng quan</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-[#2B211A]">Tổng quan</h1>
+        <p className="mt-1 text-sm text-[#8A7A68]">
           Theo dõi nhanh tình hình kinh doanh và vận hành nhà trọ.
         </p>
       </div>
@@ -108,87 +108,87 @@ export default function DashboardPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {/* Card 1: Tổng số phòng */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="flex items-center justify-between text-xs font-medium text-[#8A7A68]">
               <span>Tổng số phòng</span>
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-teal-50 text-teal-700">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#FAF4EB] text-[#7C4A2D]">
                 <Home size={18} />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-bold text-slate-900">
+            <div className="mt-3 text-2xl font-bold text-[#2B211A]">
               {kpis?.totalRooms ?? 0}
             </div>
-            <p className="mt-1 text-xs text-slate-400">Quy mô nhà trọ</p>
+            <p className="mt-1 text-xs text-[#8A7A68]">Quy mô nhà trọ</p>
           </div>
 
           {/* Card 2: Phòng đang thuê */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="flex items-center justify-between text-xs font-medium text-[#8A7A68]">
               <span>Phòng đang thuê</span>
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#EDF2F7] text-[#45556B]">
                 <Building2 size={18} />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-bold text-blue-700">
+            <div className="mt-3 text-2xl font-bold text-[#45556B]">
               {kpis?.occupiedRooms ?? 0}
-              <span className="text-xs font-normal text-slate-400 ml-1.5">
+              <span className="text-xs font-normal text-[#8A7A68] ml-1.5">
                 / {kpis?.totalRooms ?? 0} phòng
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Đang có khách ở</p>
+            <p className="mt-1 text-xs text-[#8A7A68]">Đang có khách ở</p>
           </div>
 
           {/* Card 3: Tỷ lệ lấp đầy */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="flex items-center justify-between text-xs font-medium text-[#8A7A68]">
               <span>Tỷ lệ lấp đầy</span>
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#EBF2EB] text-[#3D5A3D]">
                 <Percent size={17} />
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-emerald-600">
+              <span className="text-2xl font-bold text-[#3D5A3D]">
                 {occupancyRate}%
               </span>
             </div>
             {/* Progress bar */}
-            <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#FAF4EB]">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                className="h-full rounded-full bg-[#5C7A5C] transition-all duration-500"
                 style={{ width: `${occupancyRate}%` }}
               />
             </div>
           </div>
 
           {/* Card 4: Doanh thu tháng này */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="flex items-center justify-between text-xs font-medium text-[#8A7A68]">
               <span>Doanh thu tháng này</span>
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-teal-50 text-teal-700">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#FAF4EB] text-[#B08D57]">
                 <Wallet size={18} />
               </div>
             </div>
-            <div className="mt-3 text-xl font-bold text-teal-700 truncate">
+            <div className="mt-3 text-xl font-bold text-[#7C4A2D] truncate">
               {kpis ? money(kpis.revenue) : "0đ"}
             </div>
-            <div className="mt-1 flex items-center gap-1 text-xs text-slate-400">
-              <TrendingUp size={13} className="text-teal-600" />
+            <div className="mt-1 flex items-center gap-1 text-xs text-[#8A7A68]">
+              <TrendingUp size={13} className="text-[#B5651D]" />
               <span>Tiền đã thu thực tế</span>
             </div>
           </div>
 
           {/* Card 5: Hóa đơn quá hạn */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="flex items-center justify-between text-xs font-medium text-[#8A7A68]">
               <span>Hóa đơn quá hạn</span>
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-rose-50 text-rose-600">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#FDF0EE] text-[#A6483C]">
                 <AlertTriangle size={18} />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-bold text-rose-600">
+            <div className="mt-3 text-2xl font-bold text-[#A6483C]">
               {kpis?.overdueCount ?? 0}
             </div>
-            <p className="mt-1 text-xs text-rose-500">Cần nhắc thanh toán</p>
+            <p className="mt-1 text-xs text-[#A6483C]">Cần nhắc thanh toán</p>
           </div>
         </div>
       )}
@@ -196,13 +196,13 @@ export default function DashboardPage() {
       {/* Main Charts & Activity Section */}
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         {/* Revenue Chart Section */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm">
+        <section className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-5 md:p-6 shadow-xs">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="font-bold text-slate-900 text-base">
+              <h2 className="font-bold text-[#2B211A] text-base">
                 Biểu đồ doanh thu
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#8A7A68] mt-0.5">
                 Doanh thu đã thu thực tế 6 tháng gần nhất
               </p>
             </div>
@@ -213,7 +213,7 @@ export default function DashboardPage() {
               <Skeleton className="h-full w-full rounded-xl" />
             </div>
           ) : chartData.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+            <div className="h-64 flex items-center justify-center text-[#8A7A68] text-sm">
               Chưa có dữ liệu doanh thu
             </div>
           ) : (
@@ -225,21 +225,21 @@ export default function DashboardPage() {
                 >
                   <defs>
                     <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0f766e" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#0f766e" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#7C4A2D" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="#B08D57" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F0E8DD" />
                   <XAxis
                     dataKey="name"
                     tickLine={false}
-                    axisLine={{ stroke: "#e2e8f0" }}
-                    tick={{ fill: "#94a3b8", fontSize: 12 }}
+                    axisLine={{ stroke: "#E8DFD3" }}
+                    tick={{ fill: "#8A7A68", fontSize: 12 }}
                   />
                   <YAxis
                     tickLine={false}
-                    axisLine={{ stroke: "#e2e8f0" }}
-                    tick={{ fill: "#94a3b8", fontSize: 11 }}
+                    axisLine={{ stroke: "#E8DFD3" }}
+                    tick={{ fill: "#8A7A68", fontSize: 11 }}
                     tickFormatter={(val) =>
                       val >= 1000000 ? `${(val / 1000000).toFixed(0)}Tr` : val
                     }
@@ -248,11 +248,11 @@ export default function DashboardPage() {
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg text-xs">
-                            <p className="font-semibold text-slate-700">
+                          <div className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-3 shadow-lg text-xs">
+                            <p className="font-semibold text-[#2B211A]">
                               {payload[0].payload.name}
                             </p>
-                            <p className="mt-1 font-bold text-teal-700 text-sm">
+                            <p className="mt-1 font-bold text-[#7C4A2D] text-sm">
                               {money(Number(payload[0].value))}
                             </p>
                           </div>
@@ -264,7 +264,7 @@ export default function DashboardPage() {
                   <Area
                     type="monotone"
                     dataKey="revenue"
-                    stroke="#0f766e"
+                    stroke="#7C4A2D"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorRev)"
@@ -276,13 +276,13 @@ export default function DashboardPage() {
         </section>
 
         {/* Recent Notifications / Activity */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm flex flex-col justify-between">
+        <section className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-5 md:p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h2 className="font-bold text-slate-900 text-base">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
+              <h2 className="font-bold text-[#2B211A] text-base">
                 Hoạt động & Cần chú ý
               </h2>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+              <span className="rounded-full bg-[#FAF6F0] px-2 py-0.5 text-xs font-semibold text-[#8A7A68]">
                 {data?.notifications?.length ?? 0}
               </span>
             </div>
@@ -300,34 +300,34 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : !data?.notifications?.length ? (
-              <div className="py-16 text-center text-slate-400 text-sm">
-                <CheckCircle2 size={32} className="mx-auto mb-2 text-emerald-500/80" />
+              <div className="py-16 text-center text-[#8A7A68] text-sm">
+                <CheckCircle2 size={32} className="mx-auto mb-2 text-[#5C7A5C]" />
                 Mọi việc đều đang hoạt động bình thường
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#F4EDE4]">
                 {data.notifications.slice(0, 6).map((notice, index) => (
                   <div
                     key={`${notice.title}-${index}`}
                     onClick={() => handleNoticeClick(notice.type)}
-                    className="group flex items-center justify-between gap-3 py-3 cursor-pointer hover:bg-slate-50/80 rounded-lg px-2 -mx-2 transition-colors"
+                    className="group flex items-center justify-between gap-3 py-3 cursor-pointer hover:bg-[#FAF6F0] rounded-lg px-2 -mx-2 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="grid h-8 w-8 place-items-center rounded-lg bg-slate-100 shrink-0 group-hover:bg-teal-50 transition-colors">
+                      <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#FAF6F0] shrink-0 group-hover:bg-[#FAF4EB] transition-colors">
                         {getNoticeIcon(notice.type)}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-teal-700 transition-colors">
+                        <p className="text-sm font-semibold text-[#2B211A] truncate group-hover:text-[#7C4A2D] transition-colors">
                           {notice.title}
                         </p>
-                        <p className="text-xs text-slate-400 truncate mt-0.5">
+                        <p className="text-xs text-[#8A7A68] truncate mt-0.5">
                           {notice.description}
                         </p>
                       </div>
                     </div>
                     <ChevronRight
                       size={16}
-                      className="text-slate-300 group-hover:text-teal-600 transition-colors shrink-0"
+                      className="text-[#8A7A68]/60 group-hover:text-[#7C4A2D] transition-colors shrink-0"
                     />
                   </div>
                 ))}
@@ -335,10 +335,10 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <div className="pt-3 border-t border-slate-100 text-center">
+          <div className="pt-3 border-t border-[#E8DFD3] text-center">
             <button
               onClick={() => navigate("/owner/notifications")}
-              className="text-xs font-semibold text-teal-700 hover:text-teal-800"
+              className="text-xs font-semibold text-[#7C4A2D] hover:text-[#5E3820]"
             >
               Xem tất cả thông báo →
             </button>

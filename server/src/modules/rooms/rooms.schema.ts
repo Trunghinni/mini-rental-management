@@ -7,6 +7,7 @@ export const createRoomSchema = z.object({
   price: z.coerce.number().positive(),
   status: z.enum(["VACANT", "OCCUPIED", "REPAIR"]).default("VACANT"),
   amenities: z.array(z.string()).default([]),
+  images: z.array(z.string()).max(6, "Tối đa 6 ảnh cho mỗi phòng").optional().default([]),
   description: z.string().optional(),
 });
 

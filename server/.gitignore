@@ -3,3 +3,5 @@ dist/
 build/
 .env.local
 /src/generated/prisma
+uploads/*
+!uploads/**/.gitkeep

@@ -54,3 +54,16 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
     next(err);
   }
 }
+
+export async function uploadImage(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.file) {
+      res.status(400).json({ message: "Không tìm thấy file ảnh được gửi lên" });
+      return;
+    }
+    const fileUrl = `/uploads/rooms/${req.file.filename}`;
+    res.status(201).json({ url: fileUrl });
+  } catch (err) {
+    next(err);
+  }
+}

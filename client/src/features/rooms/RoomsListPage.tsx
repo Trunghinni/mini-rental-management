@@ -74,20 +74,20 @@ export default function RoomsListPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Quản lý Phòng</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-[#2B211A]">Quản lý Phòng</h1>
+          <p className="mt-1 text-sm text-[#8A7A68]">
             Theo dõi và quản lý tất cả các phòng trọ.
           </p>
         </div>
         <div className="flex items-center gap-2">
           {/* View mode toggle */}
-          <div className="flex rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <div className="flex rounded-lg border border-[#E8DFD3] bg-[#FFFDF9] overflow-hidden shadow-xs">
             <button
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-2 text-sm transition-colors ${
                 viewMode === "list"
-                  ? "bg-teal-700 text-white"
-                  : "text-slate-500 hover:bg-slate-50"
+                  ? "bg-[#7C4A2D] text-white"
+                  : "text-[#8A7A68] hover:bg-[#FAF6F0] hover:text-[#2B211A]"
               }`}
               title="Dạng danh sách"
             >
@@ -98,8 +98,8 @@ export default function RoomsListPage() {
               onClick={() => setViewMode("grid")}
               className={`flex items-center gap-1.5 px-3 py-2 text-sm transition-colors ${
                 viewMode === "grid"
-                  ? "bg-teal-700 text-white"
-                  : "text-slate-500 hover:bg-slate-50"
+                  ? "bg-[#7C4A2D] text-white"
+                  : "text-[#8A7A68] hover:bg-[#FAF6F0] hover:text-[#2B211A]"
               }`}
               title="Dạng lưới"
             >
@@ -109,7 +109,7 @@ export default function RoomsListPage() {
           </div>
           <Link
             to="/owner/rooms/new"
-            className="flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800 transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-[#7C4A2D] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5E3820] transition-colors shadow-xs"
           >
             <Plus size={16} />
             Thêm phòng
@@ -127,18 +127,18 @@ export default function RoomsListPage() {
         ].map((s) => (
           <div
             key={s.label}
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            className="rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] p-4 shadow-xs"
           >
-            <p className="text-xs font-medium text-slate-400">{s.label}</p>
+            <p className="text-xs font-medium text-[#8A7A68]">{s.label}</p>
             <p
               className={`mt-1.5 text-2xl font-bold ${
                 s.color === "emerald"
-                  ? "text-emerald-600"
+                  ? "text-[#3D5A3D]"
                   : s.color === "blue"
-                    ? "text-blue-600"
+                    ? "text-[#45556B]"
                     : s.color === "amber"
-                      ? "text-amber-600"
-                      : "text-slate-800"
+                      ? "text-[#8C6A34]"
+                      : "text-[#2B211A]"
               }`}
             >
               {s.value}
@@ -154,7 +154,7 @@ export default function RoomsListPage() {
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && load()}
           placeholder="Tìm số phòng..."
-          className="flex-1 min-w-[180px] max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-400/20"
+          className="flex-1 min-w-[180px] max-w-xs rounded-lg border border-[#E8DFD3] bg-[#FFFDF9] px-3 py-2 text-sm text-[#2B211A] placeholder-[#8A7A68] focus:border-[#7C4A2D] focus:outline-none focus:ring-2 focus:ring-[#7C4A2D]/20"
         />
         <div className="flex gap-1.5">
           {statusFilters.map((f) => (
@@ -163,8 +163,8 @@ export default function RoomsListPage() {
               onClick={() => setStatusFilter(f.value)}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 statusFilter === f.value
-                  ? "bg-teal-700 text-white"
-                  : "border border-slate-300 text-slate-600 hover:bg-slate-50"
+                  ? "bg-[#7C4A2D] text-white shadow-xs"
+                  : "border border-[#E8DFD3] bg-[#FFFDF9] text-[#8A7A68] hover:bg-[#FAF6F0] hover:text-[#2B211A]"
               }`}
             >
               {f.label}
@@ -184,31 +184,31 @@ export default function RoomsListPage() {
         />
       ) : (
         /* Table / List view */
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-[#E8DFD3] bg-[#FFFDF9] shadow-xs">
           {loading ? (
-            <div className="divide-y divide-slate-50">
+            <div className="divide-y divide-[#FAF6F0]">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="flex items-center gap-4 px-5 py-4">
-                  <div className="h-4 w-12 animate-pulse rounded bg-slate-100" />
-                  <div className="h-4 w-10 animate-pulse rounded bg-slate-100" />
-                  <div className="h-4 w-16 animate-pulse rounded bg-slate-100" />
-                  <div className="h-4 w-20 animate-pulse rounded bg-slate-100" />
-                  <div className="h-6 w-20 animate-pulse rounded-full bg-slate-100" />
+                  <div className="h-4 w-12 animate-pulse rounded bg-[#FAF6F0]" />
+                  <div className="h-4 w-10 animate-pulse rounded bg-[#FAF6F0]" />
+                  <div className="h-4 w-16 animate-pulse rounded bg-[#FAF6F0]" />
+                  <div className="h-4 w-20 animate-pulse rounded bg-[#FAF6F0]" />
+                  <div className="h-6 w-20 animate-pulse rounded-full bg-[#FAF6F0]" />
                 </div>
               ))}
             </div>
           ) : rooms.length === 0 ? (
             <div className="py-16 text-center">
-              <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-slate-100 text-2xl">
+              <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-[#FAF6F0] text-2xl">
                 🏠
               </div>
-              <p className="font-medium text-slate-700">Chưa có phòng nào</p>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="font-medium text-[#2B211A]">Chưa có phòng nào</p>
+              <p className="mt-1 text-sm text-[#8A7A68]">
                 Thêm phòng đầu tiên để bắt đầu quản lý.
               </p>
               <Link
                 to="/owner/rooms/new"
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#7C4A2D] px-4 py-2 text-sm font-medium text-white hover:bg-[#5E3820] shadow-xs"
               >
                 + Thêm phòng
               </Link>
@@ -218,7 +218,7 @@ export default function RoomsListPage() {
               {/* Desktop table */}
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <thead className="bg-[#FAF6F0] text-left text-xs font-semibold uppercase tracking-wider text-[#8A7A68] border-b border-[#E8DFD3]">
                     <tr>
                       <th className="px-5 py-3.5">Số phòng</th>
                       <th className="px-5 py-3.5">Tầng</th>
@@ -229,49 +229,49 @@ export default function RoomsListPage() {
                       <th className="px-5 py-3.5">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-[#E8DFD3]/60">
                     {rooms.map((room) => (
                       <tr
                         key={room.id}
-                        className="border-t border-slate-100 hover:bg-slate-50/50 transition-colors"
+                        className="hover:bg-[#FAF6F0]/60 transition-colors"
                       >
-                        <td className="px-5 py-3.5 font-semibold text-slate-900">
+                        <td className="px-5 py-3.5 font-semibold text-[#2B211A]">
                           {room.roomNumber}
                         </td>
-                        <td className="px-5 py-3.5 text-slate-600">
+                        <td className="px-5 py-3.5 text-[#8A7A68]">
                           Tầng {room.floor}
                         </td>
-                        <td className="px-5 py-3.5 text-slate-600">
+                        <td className="px-5 py-3.5 text-[#8A7A68]">
                           {room.area} m²
                         </td>
-                        <td className="px-5 py-3.5 font-medium text-teal-700">
+                        <td className="px-5 py-3.5 font-medium text-[#7C4A2D]">
                           {Number(room.price).toLocaleString("vi-VN")}đ
                         </td>
                         <td className="px-5 py-3.5">
                           <RoomStatusBadge status={room.status} />
                         </td>
-                        <td className="px-5 py-3.5 text-slate-600">
+                        <td className="px-5 py-3.5 text-[#8A7A68]">
                           {room.contracts?.[0]?.tenant.fullName || (
-                            <span className="text-slate-300">—</span>
+                            <span className="text-[#8A7A68]/40">—</span>
                           )}
                         </td>
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
                             <Link
                               to={`/owner/rooms/${room.id}`}
-                              className="text-teal-600 hover:text-teal-700 font-medium"
+                              className="text-[#7C4A2D] hover:text-[#5E3820] font-medium"
                             >
                               Xem
                             </Link>
                             <Link
                               to={`/owner/rooms/${room.id}/edit`}
-                              className="text-slate-600 hover:text-slate-800 font-medium"
+                              className="text-[#8A7A68] hover:text-[#2B211A] font-medium"
                             >
                               Sửa
                             </Link>
                             <button
                               onClick={() => handleDelete(room)}
-                              className="text-red-500 hover:text-red-700 font-medium"
+                              className="text-[#A6483C] hover:text-[#8B342A] font-medium"
                             >
                               Xoá
                             </button>
@@ -284,23 +284,23 @@ export default function RoomsListPage() {
               </div>
 
               {/* Mobile cards */}
-              <div className="divide-y divide-slate-100 md:hidden">
+              <div className="divide-y divide-[#E8DFD3]/60 md:hidden">
                 {rooms.map((room) => (
                   <div key={room.id} className="p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-[#2B211A]">
                             Phòng {room.roomNumber}
                           </span>
                           <RoomStatusBadge status={room.status} />
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-0.5 text-xs text-[#8A7A68]">
                           Tầng {room.floor} · {room.area} m² ·{" "}
                           {Number(room.price).toLocaleString("vi-VN")}đ
                         </p>
                         {room.contracts?.[0] && (
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-[#8A7A68]">
                             👤 {room.contracts[0].tenant.fullName}
                           </p>
                         )}
@@ -308,19 +308,19 @@ export default function RoomsListPage() {
                       <div className="flex gap-3 text-sm">
                         <Link
                           to={`/owner/rooms/${room.id}`}
-                          className="text-teal-600 font-medium"
+                          className="text-[#7C4A2D] font-medium"
                         >
                           Xem
                         </Link>
                         <Link
                           to={`/owner/rooms/${room.id}/edit`}
-                          className="text-slate-600 font-medium"
+                          className="text-[#8A7A68] font-medium"
                         >
                           Sửa
                         </Link>
                         <button
                           onClick={() => handleDelete(room)}
-                          className="text-red-500 font-medium"
+                          className="text-[#A6483C] font-medium"
                         >
                           Xoá
                         </button>
@@ -334,7 +334,7 @@ export default function RoomsListPage() {
         </div>
       )}
 
-      <p className="text-right text-xs text-slate-400">
+      <p className="text-right text-xs text-[#8A7A68]">
         Hiển thị {rooms.length} phòng
       </p>
     </div>

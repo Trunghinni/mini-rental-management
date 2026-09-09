@@ -10,10 +10,14 @@
 export type BadgeVariant = "success" | "info" | "warning" | "danger";
 
 const variantClasses: Record<BadgeVariant, string> = {
-  success: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  info: "bg-blue-100 text-blue-700 border-blue-200",
-  warning: "bg-amber-100 text-amber-700 border-amber-200",
-  danger: "bg-rose-100 text-rose-700 border-rose-200",
+  success:
+    "bg-[var(--color-status-success-bg)] text-[var(--color-status-success-text)] border-[var(--color-status-success-border)]",
+  info:
+    "bg-[var(--color-status-info-bg)] text-[var(--color-status-info-text)] border-[var(--color-status-info-border)]",
+  warning:
+    "bg-[var(--color-status-warning-bg)] text-[var(--color-status-warning-text)] border-[var(--color-status-warning-border)]",
+  danger:
+    "bg-[var(--color-status-danger-bg)] text-[var(--color-status-danger-text)] border-[var(--color-status-danger-border)]",
 };
 
 interface StatusBadgeProps {
